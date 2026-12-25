@@ -36,6 +36,33 @@
    ═══════════════════════════════════════════════════════════════════════ */
 
 window.__CR_LANGS__ = {
+  "Jouer contre l'IA": {"en": "Play vs AI", "it": "Gioca contro l'IA", "es": "Jugar contra la IA", "de": "Gegen die KI spielen", "pt": "Jogar contra a IA", "nl": "Tegen de AI spelen", "pl": "Graj z AI"},
+  "Règles": {"en": "Rules", "it": "Regole", "es": "Reglas", "de": "Regeln", "pt": "Regras", "nl": "Regels", "pl": "Zasady"},
+  "Classement": {"en": "Ranking", "it": "Classifica", "es": "Clasificación", "de": "Rangliste", "pt": "Classificação", "nl": "Ranglijst", "pl": "Ranking"},
+  "Se connecter ou créer un compte": {"en": "Log in or create an account", "it": "Accedi o crea un account", "es": "Inicia sesión o crea una cuenta", "de": "Anmelden oder Konto erstellen", "pt": "Entrar ou criar conta", "nl": "Inloggen of account maken", "pl": "Zaloguj się lub utwórz konto"},
+  "Groupes": {"en": "Groups", "it": "Gruppi", "es": "Grupos", "de": "Gruppen", "pt": "Grupos", "nl": "Groepen", "pl": "Grupy"},
+  "Reste :": {"en": "Left:", "it": "Restano:", "es": "Quedan:", "de": "Rest:", "pt": "Restam:", "nl": "Over:", "pl": "Zostało:"},
+  "Vitesse de l'IA": {"en": "AI speed", "it": "Velocità dell'IA", "es": "Velocidad de la IA", "de": "KI-Tempo", "pt": "Velocidade da IA", "nl": "AI-snelheid", "pl": "Szybkość AI"},
+  "Quitter la partie": {"en": "Leave game", "it": "Esci dalla partita", "es": "Salir de la partida", "de": "Spiel verlassen", "pt": "Sair do jogo", "nl": "Spel verlaten", "pl": "Opuść grę"},
+  "Quitter la partie ?": {"en": "Leave the game?", "it": "Uscire dalla partita?", "es": "¿Salir de la partida?", "de": "Spiel verlassen?", "pt": "Sair do jogo?", "nl": "Spel verlaten?", "pl": "Opuścić grę?"},
+  "Ta partie est sauvegardée : tu pourras la reprendre depuis l'accueil.": {"en": "Your game is saved: you can resume it from the home screen.", "it": "La partita è salvata: potrai riprenderla dalla schermata iniziale.", "es": "Tu partida está guardada: podrás reanudarla desde el inicio.", "de": "Dein Spiel ist gespeichert: Du kannst es auf der Startseite fortsetzen.", "pt": "O teu jogo está guardado: podes retomá-lo no ecrã inicial.", "nl": "Je spel is opgeslagen: je kunt het hervatten vanaf het startscherm.", "pl": "Gra jest zapisana: możesz ją wznowić z ekranu głównego."},
+  "La partie en cours sera perdue.": {"en": "The current game will be lost.", "it": "La partita in corso andrà persa.", "es": "Se perderá la partida en curso.", "de": "Das laufende Spiel geht verloren.", "pt": "O jogo em curso será perdido.", "nl": "Het huidige spel gaat verloren.", "pl": "Bieżąca gra zostanie utracona."},
+  "La partie s'arrêtera pour tous les joueurs.": {"en": "The game will end for all players.", "it": "La partita finirà per tutti i giocatori.", "es": "La partida terminará para todos los jugadores.", "de": "Das Spiel endet für alle Spieler.", "pt": "O jogo terminará para todos os jogadores.", "nl": "Het spel stopt voor alle spelers.", "pl": "Gra zakończy się dla wszystkich graczy."},
+  "L'IA jouera à ta place jusqu'à la fin.": {"en": "The AI will play for you until the end.", "it": "L'IA giocherà al posto tuo fino alla fine.", "es": "La IA jugará por ti hasta el final.", "de": "Die KI spielt für dich bis zum Ende.", "pt": "A IA jogará por ti até ao fim.", "nl": "De AI speelt voor jou verder tot het einde.", "pl": "AI zagra za ciebie do końca."},
+  "Continuer la partie": {"en": "Keep playing", "it": "Continua a giocare", "es": "Seguir jugando", "de": "Weiterspielen", "pt": "Continuar a jogar", "nl": "Verder spelen", "pl": "Graj dalej"},
+  "Nouvelle partie ?": {"en": "New game?", "it": "Nuova partita?", "es": "¿Nueva partida?", "de": "Neues Spiel?", "pt": "Novo jogo?", "nl": "Nieuw spel?", "pl": "Nowa gra?"},
+  "Nouvelle partie": {"en": "New game", "it": "Nuova partita", "es": "Nueva partida", "de": "Neues Spiel", "pt": "Novo jogo", "nl": "Nieuw spel", "pl": "Nowa gra"},
+  "Ta partie en cours sera remplacée.": {"en": "Your current game will be replaced.", "it": "La partita in corso verrà sostituita.", "es": "Tu partida en curso será reemplazada.", "de": "Dein laufendes Spiel wird ersetzt.", "pt": "O teu jogo em curso será substituído.", "nl": "Je huidige spel wordt vervangen.", "pl": "Bieżąca gra zostanie zastąpiona."},
+  "a quitté la partie : l'IA prend sa place.": {"en": "left the game: the AI takes over.", "it": "ha lasciato la partita: subentra l'IA.", "es": "ha salido de la partida: la IA ocupa su lugar.", "de": "hat das Spiel verlassen: Die KI übernimmt.", "pt": "saiu do jogo: a IA assume o lugar.", "nl": "heeft het spel verlaten: de AI neemt het over.", "pl": "opuszcza grę: zastępuje AI."},
+  "L'hôte a quitté la partie.": {"en": "The host left the game.", "it": "L'host ha lasciato la partita.", "es": "El anfitrión ha salido de la partida.", "de": "Der Gastgeber hat das Spiel verlassen.", "pt": "O anfitrião saiu do jogo.", "nl": "De host heeft het spel verlaten.", "pl": "Gospodarz opuścił grę."},
+  "Plus fluide, plus simple": {"en": "Smoother, simpler", "it": "Più fluido, più semplice", "es": "Más fluido, más simple", "de": "Flüssiger, einfacher", "pt": "Mais fluido, mais simples", "nl": "Soepeler, eenvoudiger", "pl": "Płynniej i prościej"},
+  "Touche « Groupes » pour ranger ta main et voir tes combinaisons, pose ta carte en touchant la défausse, et quitte une partie solo quand tu veux : elle est sauvegardée.": {"en": "Tap “Groups” to arrange your hand and see your combinations, tap the discard pile to drop your card, and leave a solo game any time: it is saved.", "it": "Tocca «Gruppi» per ordinare la mano e vedere le combinazioni, tocca gli scarti per posare la carta ed esci da una partita in solitario quando vuoi: è salvata.", "es": "Toca «Grupos» para ordenar tu mano y ver tus combinaciones, toca el descarte para dejar tu carta y sal de una partida en solitario cuando quieras: se guarda.", "de": "Tippe auf „Gruppen“, um deine Hand zu ordnen und Kombinationen zu sehen, tippe auf die Ablage, um deine Karte abzulegen, und verlasse ein Solospiel jederzeit: Es wird gespeichert.", "pt": "Toca em «Grupos» para arrumar a mão e ver as combinações, toca no descarte para largar a carta e sai de um jogo a solo quando quiseres: fica guardado.", "nl": "Tik op ‘Groepen’ om je hand te ordenen en je combinaties te zien, tik op de aflegstapel om je kaart te leggen, en verlaat een solospel wanneer je wilt: het wordt opgeslagen.", "pl": "Dotknij „Grupy”, aby ułożyć rękę i zobaczyć kombinacje, dotknij stosu odrzuconych, aby odłożyć kartę, i opuść grę solo, kiedy chcesz: zostanie zapisana."},
+  "Mise à jour requise": {"en": "Update required", "it": "Aggiornamento richiesto", "es": "Actualización necesaria", "de": "Update erforderlich", "pt": "Atualização necessária", "nl": "Update vereist", "pl": "Wymagana aktualizacja"},
+  "Une nouvelle version est disponible. Merci de mettre à jour 5 Rois pour continuer à jouer.": {"en": "A new version is available. Please update 5 Rois to keep playing.", "it": "È disponibile una nuova versione. Aggiorna 5 Rois per continuare a giocare.", "es": "Hay una nueva versión disponible. Actualiza 5 Rois para seguir jugando.", "de": "Eine neue Version ist verfügbar. Bitte aktualisiere 5 Rois, um weiterzuspielen.", "pt": "Está disponível uma nova versão. Atualiza 5 Rois para continuares a jogar.", "nl": "Er is een nieuwe versie beschikbaar. Werk 5 Rois bij om te blijven spelen.", "pl": "Dostępna jest nowa wersja. Zaktualizuj 5 Rois, aby grać dalej."},
+  "Mettre à jour": {"en": "Update", "it": "Aggiorna", "es": "Actualizar", "de": "Aktualisieren", "pt": "Atualizar", "nl": "Bijwerken", "pl": "Zaktualizuj"},
+  "Suis-nous sur Facebook !": {"en": "Follow us on Facebook!", "it": "Seguici su Facebook!", "es": "¡Síguenos en Facebook!", "de": "Folge uns auf Facebook!", "pt": "Segue-nos no Facebook!", "nl": "Volg ons op Facebook!", "pl": "Śledź nas na Facebooku!"},
+  "Actus, nouveautés et coulisses de 5 Rois.": {"en": "News, updates and behind the scenes of 5 Rois.", "it": "Notizie, novità e retroscena di 5 Rois.", "es": "Noticias, novedades y entresijos de 5 Rois.", "de": "News, Neuigkeiten und Hintergründe von 5 Rois.", "pt": "Notícias, novidades e bastidores de 5 Rois.", "nl": "Nieuws, updates en achter de schermen van 5 Rois.", "pl": "Wiadomości, nowości i kulisy 5 Rois."},
+  "Voir la page": {"en": "View the page", "it": "Vedi la pagina", "es": "Ver la página", "de": "Zur Seite", "pt": "Ver a página", "nl": "Bekijk de pagina", "pl": "Zobacz stronę"},
   "Paramètres": {"en": "Settings", "it": "Impostazioni", "es": "Ajustes", "de": "Einstellungen", "pt": "Definições", "nl": "Instellingen", "pl": "Ustawienia"},
   "Thème": {"en": "Theme", "it": "Tema", "es": "Tema", "de": "Design", "pt": "Tema", "nl": "Thema", "pl": "Motyw"},
   "Langue": {"en": "Language", "it": "Lingua", "es": "Idioma", "de": "Sprache", "pt": "Idioma", "nl": "Taal", "pl": "Język"},
@@ -511,19 +538,26 @@ window.__CR_LANGS__ = {
   }
 
   // Le jeu régénère du DOM (render, buildLS, renderLeaderboard, popups…) :
-  // on re-traduit à chaque mutation, groupé par frame.
-  var _scheduled = false;
-  function scheduleWalk(){
-    if (_scheduled) return;
-    _scheduled = true;
-    requestAnimationFrame(function(){
-      _scheduled = false;
-      walk(document.body);
+  // on traduit uniquement les nœuds ajoutés ou modifiés, groupés par frame
+  // (parcourir toute la page à chaque coup ralentissait la partie).
+  var _pending = new Set();
+  function flush(){
+    var nodes = _pending; _pending = new Set();
+    nodes.forEach(function(n){
+      if (!n.isConnected) return;
+      if (n.nodeType === 3) applyNode(n);
+      else if (n.nodeType === 1) { applyAttr(n); walk(n); }
     });
   }
-
   function startObserver(){
-    var obs = new MutationObserver(function(){ scheduleWalk(); });
+    var obs = new MutationObserver(function(muts){
+      var empty = !_pending.size;
+      muts.forEach(function(m){
+        if (m.type === "characterData") _pending.add(m.target);
+        else m.addedNodes.forEach(function(n){ _pending.add(n); });
+      });
+      if (empty && _pending.size) requestAnimationFrame(flush);
+    });
     obs.observe(document.body, {childList:true, subtree:true, characterData:true});
   }
 
