@@ -1,20 +1,26 @@
 package com.verby188.admobwidget
 
 import android.content.Context
+import android.os.Build
 import android.util.Log
+import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequest
+import androidx.work.OutOfQuotaPolicy
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import com.google.android.gms.auth.GoogleAuthUtil
 import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.tasks.Tasks
 import java.io.IOException
+import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 
 class RefreshWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
@@ -25,10 +31,16 @@ class RefreshWorker(context: Context, params: WorkerParameters) : Worker(context
             store.save(fetch())
         } catch (e: Exception) {
             Log.w("AdMobWidget", "Actualisation impossible", e)
+            if (isOffline(e)) {
+                store.saveOffline()
+                RevenueWidget.render(applicationContext)
+                // Réessaie après 30 s, 1 min, 2 min… puis attend l'heure suivante.
+                return if (runAttemptCount < 5) Result.retry() else Result.success()
+            }
             store.saveError(describe(e))
         }
         RevenueWidget.render(applicationContext)
-        // Pas de nouvelle tentative immédiate : la prochaine a lieu dans l'heure.
+        // Les autres erreurs demandent une action : inutile de réessayer avant l'heure suivante.
         return Result.success()
     }
 
@@ -52,13 +64,18 @@ class RefreshWorker(context: Context, params: WorkerParameters) : Worker(context
         return result.accessToken ?: throw SignInRequiredException()
     }
 
+    private fun isOffline(e: Exception): Boolean {
+        val cause = if (e is ExecutionException) e.cause else e
+        return (cause is IOException && cause !is HttpException) ||
+            (cause is ApiException && cause.statusCode == CommonStatusCodes.NETWORK_ERROR)
+    }
+
     private fun describe(e: Exception): String = applicationContext.run {
         when {
             e is SignInRequiredException || (e is HttpException && e.code == 401) ->
                 getString(R.string.status_sign_in)
             e is NoAdMobAccountException -> getString(R.string.status_no_account)
             e is HttpException -> getString(R.string.status_http, e.code, e.message.orEmpty())
-            e is IOException -> getString(R.string.status_offline)
             else -> getString(R.string.status_error, (e.cause ?: e).message.orEmpty())
         }
     }
@@ -66,22 +83,34 @@ class RefreshWorker(context: Context, params: WorkerParameters) : Worker(context
     private class SignInRequiredException : Exception()
 
     companion object {
+        private val online =
+            Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+
         fun schedule(context: Context) {
             val request = PeriodicWorkRequest.Builder(RefreshWorker::class.java, 1, TimeUnit.HOURS)
-                .setConstraints(
-                    Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
-                )
+                .setConstraints(online)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
                 .build()
             WorkManager.getInstance(context)
-                .enqueueUniquePeriodicWork("hourly", ExistingPeriodicWorkPolicy.KEEP, request)
+                .enqueueUniquePeriodicWork("hourly", ExistingPeriodicWorkPolicy.UPDATE, request)
         }
 
         fun cancel(context: Context) {
             WorkManager.getInstance(context).cancelUniqueWork("hourly")
         }
 
-        fun refreshNow(context: Context) = WorkManager.getInstance(context).enqueueUniqueWork(
-            "now", ExistingWorkPolicy.KEEP, OneTimeWorkRequest.from(RefreshWorker::class.java)
-        )
+        fun refreshNow(context: Context) {
+            val request = OneTimeWorkRequest.Builder(RefreshWorker::class.java)
+                .setConstraints(online)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+            // Une tâche prioritaire garde l'accès au réseau en économie d'énergie. Avant
+            // Android 12, elle imposerait une notification : on s'en passe.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                request.setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+            }
+            // REPLACE : un appui relance tout de suite une tentative en attente.
+            WorkManager.getInstance(context)
+                .enqueueUniqueWork("now", ExistingWorkPolicy.REPLACE, request.build())
+        }
     }
 }

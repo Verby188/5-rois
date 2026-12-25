@@ -8,6 +8,7 @@
     <string name="refresh">Actualiser</string>
     <string name="connect">Connecter / actualiser</string>
     <string name="status_updated">Mis à jour : %1$s</string>
+    <string name="status_updated_offline">Mis à jour : %1$s · hors ligne</string>
     <string name="status_refreshing">Actualisation…</string>
     <string name="status_sign_in">Connexion requise : ouvre l\'app</string>
     <string name="status_offline">Pas de connexion au serveur</string>
