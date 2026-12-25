@@ -21,8 +21,9 @@ object AdMobApi {
             ?: throw NoAdMobAccountException()
         // « Aujourd'hui » au sens d'AdMob : dans le fuseau horaire du compte.
         val today = LocalDate.now(ZoneId.of(account.getString("reportingTimeZone")))
+        // Rapport de médiation, et non networkReport : il inclut Meta, comme le total de la console.
         val json = call(
-            "${account.getString("name")}/networkReport:generate", token, Report.requestBody(today)
+            "${account.getString("name")}/mediationReport:generate", token, Report.requestBody(today)
         )
         return AccountRevenue(Report.parse(json, today), account.getString("currencyCode"))
     }

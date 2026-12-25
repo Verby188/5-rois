@@ -16,6 +16,6 @@
     <string name="status_misconfigured">Client OAuth introuvable : vérifie le nom du package et l\'empreinte SHA-1 ci-dessous dans Google Cloud</string>
     <string name="status_http">Erreur AdMob %1$d : %2$s</string>
     <string name="status_error">Erreur : %1$s</string>
-    <string name="note">Revenus estimés du réseau AdMob, toutes applications confondues.</string>
+    <string name="note">Total des revenus estimés (AdMob et réseaux de médiation), toutes applications confondues.</string>
     <string name="setup">À saisir dans Google Cloud (client OAuth Android)\n\nPackage :\n%1$s\n\nSHA-1 :\n%2$s</string>
 </resources>
