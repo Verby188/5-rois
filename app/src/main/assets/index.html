@@ -705,10 +705,6 @@ button:active:not(:disabled),.profile-badge:active{filter:brightness(1.15);trans
 #hrows .card{transition:transform .15s,box-shadow .15s,opacity .2s}
 #hrows .card.idle{opacity:.78;cursor:default}
 .card.mg::after{content:'';position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--mg);border-radius:0 0 8px 8px}
-/* Tri « Groupes » : carte conseillée à la défausse */
-.card.advised{outline:2px dashed #ef5350;outline-offset:-2px}
-.card.advised::before{content:'✕';position:absolute;top:-7px;right:-5px;width:20px;height:20px;border-radius:50%;background:#e53935;color:#fff;
-  font:700 12px/20px sans-serif;text-align:center;z-index:2}
 .card.nohov:hover{transform:none}
 #deck-pile,#disc-pile{border-radius:11px}
 #disc-pile.drop{outline:3px dashed var(--gold);outline-offset:4px;cursor:pointer}
@@ -1333,8 +1329,8 @@ let _soundEnabled = localStorage.getItem('cinqr_sound') !== '0';
 const EMOJI_DURATION = 3000; // ms d'affichage
 
 // ══ QUOI DE NEUF ══
-const APP_VERSION='2.1.1';
-const GAME_VERSION='2.1.1'; // version affichée au joueur (écran des règles) — à mettre à jour à chaque build
+const APP_VERSION='2.1.2';
+const GAME_VERSION='2.1.2'; // version affichée au joueur (écran des règles) — à mettre à jour à chaque build
 const WN_FEATURES=[
   {v:'1.0',icon:'🤖',bg:'#311b92,#4527a0',title:'Jeu contre l\'IA',img:'img/wn/ia.png',
    desc:'Jouez seul contre 1 à 7 adversaires IA. Depuis le lobby appuyez sur <b>Partie locale</b>, choisissez le nombre de joueurs et basculez chaque slot en <b>Humain</b> ou <b>IA</b>.'},
@@ -1651,7 +1647,7 @@ function bestMelds(hand,bv){return _solve(hand,bv);}
 
 // Groupes à montrer au joueur. Une main de la manche compte bv cartes : s'il y en a une
 // de plus (après la pioche), une carte doit partir, et les groupes sont calculés SANS elle.
-// `selId` = carte choisie par le joueur ; sinon on propose celle qui laisse le moins de
+// `selId` = carte choisie par le joueur ; sinon on écarte celle qui laisse le moins de
 // points, en gardant atouts et Jokers (sauf au dernier tour, où seul le score compte).
 function meldView(hand,bv,selId,last){
   if(hand.length<=bv)return{discard:null,...bestMelds(hand,bv)};
@@ -3189,10 +3185,9 @@ function sortHand(hand,by,bv,last){
   if(by==='suit')return[...hand].sort((a,b)=>w(a)-w(b)||SORD[a.suit]-SORD[b.suit]||a.val-b.val);
   if(by==='val')return[...hand].sort(byVal);
   if(by==='meld'){
-    // groupes, puis cartes isolées, puis la carte à défausser en dernier
-    const{melds,discard}=meldView(hand,bv,null,last),used=new Set(melds.flat().map(c=>c.id));
-    if(discard)used.add(discard.id);
-    return[...melds.flat(),...hand.filter(c=>!used.has(c.id)).sort(byVal),...(discard?[discard]:[])];
+    // groupes, puis cartes isolées (dont celle en trop après la pioche, sans la signaler)
+    const{melds}=meldView(hand,bv,null,last),used=new Set(melds.flat().map(c=>c.id));
+    return[...melds.flat(),...hand.filter(c=>!used.has(c.id)).sort(byVal)];
   }
   return hand;
 }
@@ -3522,12 +3517,11 @@ function renderHand(cards,o){
   // Mise à jour sur place : la sélection s'anime sans reconstruire la main
   const color=new Map();
   const view=o.meld?meldView(cards,o.bv,o.inAct?o.selId:null,o.last):null;
-  const advised=view&&o.inAct&&o.selId===null&&view.discard?view.discard.id:null;
   if(view)view.melds.forEach((m,k)=>m.forEach(c=>color.set(c.id,MELD_COLORS[k%MELD_COLORS.length])));
   hr.style.setProperty('--cols',cols);hr.style.setProperty('--rows',Math.max(1,Math.ceil(full/cols)));
   hr.querySelectorAll('.card').forEach(el=>{
     const id=+el.dataset.cardid,sel=o.selId===id,mg=color.get(id);
-    el.className=el._base+(o.cls?' '+o.cls:'')+(sel?' sel':'')+(sel&&o.goOk?' cango':'')+(mg?' mg':'')+(id===advised?' advised':'')+(window._grabCardId===id?' grabbed':'');
+    el.className=el._base+(o.cls?' '+o.cls:'')+(sel?' sel':'')+(sel&&o.goOk?' cango':'')+(mg?' mg':'')+(window._grabCardId===id?' grabbed':'');
     if(mg)el.style.setProperty('--mg',mg);
     el.onclick=o.inAct?()=>o.onPick(id):null;
     el._canGrab=o.canGrab;
