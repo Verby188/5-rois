@@ -8,7 +8,7 @@ import java.time.format.DateTimeFormatter
 /** Revenus en micros (1 000 000 = 1 unité de la devise du compte). */
 data class Revenue(val today: Long, val yesterday: Long, val month: Long)
 
-/** Construction de la requête et lecture de la réponse networkReport:generate. */
+/** Construction de la requête et lecture de la réponse mediationReport:generate. */
 object Report {
 
     /** Du 1er du mois à aujourd'hui, en incluant hier même quand on est le 1er. */

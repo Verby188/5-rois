@@ -4,9 +4,9 @@ App Android privée, indépendante de 5 Rois, avec un widget d'écran d'accueil 
 revenus **aujourd'hui**, **hier** et **ce mois-ci**. Actualisation toutes les heures
 environ, ou en touchant l'icône ↻.
 
-Les montants sont les revenus *estimés* du **réseau AdMob**, toutes applications du
-compte confondues, dans la devise et le fuseau horaire du compte AdMob. Les revenus
-versés par d'autres réseaux de médiation (Meta) ne sont pas inclus.
+Les montants sont le *total des revenus estimés* de la console AdMob : réseau AdMob et
+réseaux de médiation (Meta), toutes applications du compte confondues, dans la devise et
+le fuseau horaire du compte AdMob.
 
 ## Installation
 
