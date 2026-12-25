@@ -18,9 +18,13 @@ class Store(private val context: Context) {
         .putString("currency", result.currency)
         .putLong("updatedAt", System.currentTimeMillis())
         .remove("error")
+        .remove("offline")
         .apply()
 
     fun saveError(message: String) = prefs.edit().putString("error", message).apply()
+
+    /** Les derniers montants restent valables : on garde leur heure à l'écran. */
+    fun saveOffline() = prefs.edit().remove("error").putBoolean("offline", true).apply()
 
     val today get() = amount("today")
     val yesterday get() = amount("yesterday")
@@ -31,10 +35,16 @@ class Store(private val context: Context) {
         get() {
             prefs.getString("error", null)?.let { return it }
             val at = prefs.getLong("updatedAt", 0L)
-            if (at == 0L) return context.getString(R.string.status_sign_in)
+            val offline = prefs.getBoolean("offline", false)
+            if (at == 0L) return context.getString(
+                if (offline) R.string.status_offline else R.string.status_sign_in
+            )
             val format = if (DateUtils.isToday(at)) DateFormat.getTimeInstance(DateFormat.SHORT)
             else DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
-            return context.getString(R.string.status_updated, format.format(Date(at)))
+            return context.getString(
+                if (offline) R.string.status_updated_offline else R.string.status_updated,
+                format.format(Date(at))
+            )
         }
 
     private fun amount(key: String): String {

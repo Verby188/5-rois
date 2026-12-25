@@ -25,6 +25,10 @@ le fuseau horaire du compte AdMob.
 4. Dans l'app, touche **Connecter / actualiser** et choisis le compte Google lié à AdMob.
 5. Ajoute le widget : appui long sur l'écran d'accueil → *Widgets* → *Revenus AdMob*.
 
+6. En **économie d'énergie**, Android coupe le réseau aux apps en arrière-plan. Pour que le
+   widget continue de s'actualiser seul : *Paramètres → Applications → Revenus AdMob →
+   Batterie → Non restreinte*.
+
 ## Confidentialité
 
 L'accès est en lecture seule. Aucun identifiant ni montant n'est stocké dans le dépôt :
