@@ -37,7 +37,6 @@
 
 window.__CR_LANGS__ = {
   "Jouer contre l'IA": {"en": "Play vs AI", "it": "Gioca contro l'IA", "es": "Jugar contra la IA", "de": "Gegen die KI spielen", "pt": "Jogar contra a IA", "nl": "Tegen de AI spelen", "pl": "Graj z AI"},
-  "Une partie tout de suite, en un appui": {"en": "Start a game right away, in one tap", "it": "Subito una partita, con un tocco", "es": "Una partida ya, con un toque", "de": "Sofort losspielen, mit einem Tipp", "pt": "Um jogo já, com um toque", "nl": "Meteen spelen, met één tik", "pl": "Gra od razu, jednym dotknięciem"},
   "Règles": {"en": "Rules", "it": "Regole", "es": "Reglas", "de": "Regeln", "pt": "Regras", "nl": "Regels", "pl": "Zasady"},
   "Classement": {"en": "Ranking", "it": "Classifica", "es": "Clasificación", "de": "Rangliste", "pt": "Classificação", "nl": "Ranglijst", "pl": "Ranking"},
   "Se connecter ou créer un compte": {"en": "Log in or create an account", "it": "Accedi o crea un account", "es": "Inicia sesión o crea una cuenta", "de": "Anmelden oder Konto erstellen", "pt": "Entrar ou criar conta", "nl": "Inloggen of account maken", "pl": "Zaloguj się lub utwórz konto"},
