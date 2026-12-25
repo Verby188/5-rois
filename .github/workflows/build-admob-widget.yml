@@ -1,0 +1,61 @@
+name: Build widget AdMob
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'admob-widget/**', '.github/workflows/build-admob-widget.yml' ]
+  pull_request:
+    paths: [ 'admob-widget/**', '.github/workflows/build-admob-widget.yml' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admob-widget
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: "9.4.0"
+
+      - name: Test and build
+        run: gradle testDebugUnitTest assembleRelease --no-daemon
+
+      # Même clé que 5 Rois : l'empreinte SHA-1 déclarée dans Google Cloud reste valable
+      # d'un build à l'autre. Jamais exécuté sur une pull request.
+      - name: Sign APK
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          KS="$RUNNER_TEMP/release.keystore"
+          trap 'rm -f "$KS"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KS"
+          TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$TOOLS/zipalign" -f 4 app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          "$TOOLS/apksigner" sign --ks "$KS" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD \
+            --out revenus-admob.apk aligned.apk
+
+      - name: Upload APK
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: revenus-admob
+          path: admob-widget/revenus-admob.apk
+          retention-days: 30
