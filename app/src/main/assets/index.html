@@ -692,11 +692,13 @@ button:active:not(:disabled),.profile-badge:active{filter:brightness(1.15);trans
 
 /* Main : visible en permanence, simplement atténuée quand ce n'est pas mon tour */
 .card{-webkit-touch-callout:none}
+/* iOS zoome sur les champs de moins de 16px : on l'évite */
+@supports (-webkit-touch-callout:none){input:not(.code-input),textarea,select{font-size:16px!important}}
 #hrows{min-height:74px}
 /* Toutes les cartes à la même taille, réduite si besoin pour que la main entière et
    les boutons tiennent à l'écran sans défilement */
 #hrows .hline > .card{flex:0 1 calc((100% - (var(--cols,4) - 1)*7px)/var(--cols,4))!important;
-  max-width:clamp(46px,calc((100vh - 372px)/var(--rows,1)*.7),96px)!important}
+  max-width:clamp(46px,calc((var(--crh,100vh) - 372px)/var(--rows,1)*.7),96px)!important}
 .sc{position:relative}
 .sc-emoji{position:absolute;right:-6px;top:-8px;font-size:1.2rem;line-height:1;animation:emoji-pop .3s ease;z-index:2}
 @media(max-width:600px){#opp-area{display:none}}  /* déjà visible dans les scores */
@@ -1329,6 +1331,12 @@ let _soundEnabled = localStorage.getItem('cinqr_sound') !== '0';
 const EMOJI_DURATION = 3000; // ms d'affichage
 
 // ══ QUOI DE NEUF ══
+// Appli iPhone (Capacitor) : même jeu, mais sans pub ni notifications push
+const IS_IOS=!!(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='ios');
+if(IS_IOS){   // hauteur réellement visible, hors encoche et barre du bas
+  const h=()=>document.documentElement.style.setProperty('--crh',window.innerHeight+'px');
+  h();window.addEventListener('resize',h);
+}
 const APP_VERSION='2.1.2';
 const GAME_VERSION='2.1.2'; // version affichée au joueur (écran des règles) — à mettre à jour à chaque build
 const WN_FEATURES=[
@@ -3675,7 +3683,7 @@ function render(){
     const db=document.createElement('button');db.className='btn bred';db.textContent='Défausser';db.disabled=G.selCard===null||selInG;db.onclick=humanDiscard;ab.appendChild(db);
     const gb=document.createElement('button');gb.className='btn bgreen';gb.textContent='Abattre 👑';gb.disabled=!goOk;gb.onclick=humanGoOut;ab.appendChild(gb);
     // ── Bouton Annuler (solo IA uniquement) ──
-    if(!NET.mode && window._undoSnap && !(window.TUTO&&TUTO.active)){
+    if(!NET.mode && window._undoSnap && !(window.TUTO&&TUTO.active) && (!IS_IOS||window.CR_FREE_UNDOS>0)){
       const free=window.CR_FREE_UNDOS;
       const ub=document.createElement('button');
       ub.className='btn';
@@ -4882,7 +4890,7 @@ async function checkWhatsNew(){
   // Nouveau compte : rien n'est « nouveau » pour lui, on ne lui inflige pas l'historique
   if(!lastV){fbSet('users/'+CUR_USER.uid+'/lastSeenVersion',APP_VERSION);return;}
   // Filtre les features non encore vues
-  _wnSlides=WN_FEATURES.filter(f=>!lastV||_vGt(f.v,lastV));
+  _wnSlides=WN_FEATURES.filter(f=>(!lastV||_vGt(f.v,lastV))&&!(IS_IOS&&(f.v==='1.5'||f.v==='1.9')));   // pas de push ni de pub sur iPhone
   if(_wnSlides.length===0)return;
   _wnIdx=0;
   setTimeout(()=>{_renderWn();document.getElementById('wn-modal').classList.add('open');},900);
