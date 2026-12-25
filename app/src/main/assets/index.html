@@ -2,13 +2,22 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Cinq Couronnes</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;1,400&display=swap" rel="stylesheet">
 <!-- Configuration externalisée (clés API) — fichier non versionné -->
 <script src="config.js"></script>
 
 <style>
+/* Polices embarquées : démarrage immédiat, même sans réseau */
+@font-face{font-family:'Cinzel';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/cinzel-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:'Cinzel';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/cinzel-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:'Cinzel';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/cinzel-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'Cinzel';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/cinzel-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'Cinzel';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/cinzel-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'Crimson Pro';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/crimson-pro-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:'Crimson Pro';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/crimson-pro-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'Crimson Pro';font-weight:400;font-style:italic;font-display:swap;src:url(fonts/crimson-pro-latin-400-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'Crimson Pro';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/crimson-pro-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
   --felt:#0c3d1e;--gold:#c8a000;--gold2:#f0c830;--white:#fafaf5;--sh:rgba(0,0,0,.45);
@@ -107,8 +116,8 @@
   cursor:pointer;color:var(--gold2);transition:.2s;backdrop-filter:blur(4px);display:flex;
   align-items:center;justify-content:center;padding:0}
 #settings-fab:hover{background:rgba(200,160,0,.15);transform:rotate(30deg)}
-#settings-ov{position:fixed;inset:0;z-index:640;background:rgba(0,0,0,.55);display:none;backdrop-filter:blur(2px)}
-#settings-ov.on{display:block}
+#settings-ov{position:fixed;inset:0;z-index:640;background:rgba(0,0,0,.55);visibility:hidden;opacity:0;transition:opacity .2s,visibility .2s}
+#settings-ov.on{visibility:visible;opacity:1}
 #settings-panel{position:fixed;top:0;right:0;bottom:0;z-index:645;width:min(88vw,320px);
   background:linear-gradient(160deg,#0a2e18,#06210f);border-left:1.5px solid rgba(200,160,0,.35);
   box-shadow:-6px 0 24px rgba(0,0,0,.5);transform:translateX(100%);transition:transform .28s ease;
@@ -161,7 +170,7 @@ body{background:var(--felt);
 .scr.on{display:flex}
 
 /* ══ LOBBY ══ */
-#s-lobby{justify-content:center;gap:2rem;padding:2rem}
+#s-lobby{justify-content:center;gap:1.4rem;padding:1.5rem}
 .logo{font-size:2rem;animation:float 3s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 h1{font-family:'Cinzel',serif;font-size:clamp(2rem,7vw,4rem);color:var(--gold);
@@ -504,7 +513,7 @@ h1{font-family:'Cinzel',serif;font-size:clamp(2rem,7vw,4rem);color:var(--gold);
   background:linear-gradient(135deg,rgba(10,40,20,.97),rgba(6,25,12,.97));
   border-bottom:3px solid var(--gold);box-shadow:0 4px 30px rgba(0,0,0,.6);
   transform:translateY(-100%);transition:transform .4s cubic-bezier(.22,1,.36,1);pointer-events:none}
-#turn-alert.show{transform:translateY(0);pointer-events:auto}
+#turn-alert.show{transform:translateY(0)}
 .ta-title{font-family:'Cinzel',serif;font-size:1.1rem;color:var(--gold);letter-spacing:.1em;
   text-shadow:0 0 20px rgba(200,160,0,.5)}
 .ta-sub{font-size:.8rem;color:rgba(255,255,255,.6)}
@@ -554,27 +563,6 @@ h1{font-family:'Cinzel',serif;font-size:clamp(2rem,7vw,4rem);color:var(--gold);
 .opp-thinking span:nth-child(2){animation-delay:.2s}
 .opp-thinking span:nth-child(3){animation-delay:.4s}
 
-/* ══ TUTORIEL ══ */
-#tutorial-overlay{position:fixed;inset:0;z-index:800;background:rgba(0,0,0,.85);
-  display:none;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem}
-#tutorial-overlay.on{display:flex}
-.tuto-card{background:linear-gradient(160deg,#0a2e14,#061a0c);border:2px solid rgba(200,160,0,.4);
-  border-radius:20px;padding:1.8rem 1.5rem;max-width:360px;width:100%;
-  display:flex;flex-direction:column;align-items:center;gap:1.1rem;text-align:center}
-.tuto-icon{font-size:3rem;animation:float 2.5s ease-in-out infinite}
-.tuto-title{font-family:'Cinzel',serif;color:var(--gold);font-size:1.1rem;letter-spacing:.08em}
-.tuto-body{font-size:.88rem;color:rgba(255,255,255,.75);line-height:1.7;max-width:280px}
-.tuto-body strong{color:var(--gold2)}
-.tuto-dots{display:flex;gap:.45rem;margin-top:.3rem}
-.tuto-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2);transition:.2s}
-.tuto-dot.on{background:var(--gold);transform:scale(1.3)}
-.tuto-btns{display:flex;gap:.7rem;width:100%;margin-top:.3rem}
-.tuto-btn{flex:1;padding:.7rem;border-radius:9px;font-family:'Cinzel',serif;font-size:.8rem;
-  cursor:pointer;letter-spacing:.07em;transition:.2s;border:none}
-.tuto-btn.skip{background:rgba(255,255,255,.07);color:rgba(255,255,255,.4)}
-.tuto-btn.skip:hover{background:rgba(255,255,255,.12)}
-.tuto-btn.next{background:linear-gradient(135deg,#c8a000,#f0c830);color:#0a0a0a}
-.tuto-btn.next:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(200,160,0,.35)}
 @media(max-width:600px){
   #s-lobby,#s-net,#s-waiting{gap:1.2rem;padding:1.4rem .75rem}
   h1{font-size:2.3rem}
@@ -687,6 +675,89 @@ h1{font-family:'Cinzel',serif;font-size:clamp(2rem,7vw,4rem);color:var(--gold);
 .tuto-bubble{outline:2px solid var(--gold);animation:tutoPulse 2s infinite}
 .tuto-clickable{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .tuto-clickable::after{content:' ▸';color:var(--gold)}
+
+/* ══ CONFORT TACTILE & FLUIDITÉ ══ */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{overscroll-behavior-y:none}
+button,.card,.lbtn,.profile-badge,#deck-pile,#disc-pile{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:active:not(:disabled),.profile-badge:active{filter:brightness(1.15);transform:scale(.97)}
+.scr.on{animation:scrIn .18s ease-out}
+@keyframes scrIn{from{opacity:0}to{opacity:1}}
+/* Au doigt, le survol reste « collé » après un appui : on le neutralise */
+@media(hover:none){
+  .card:hover:not(.cback):not(.nohov):not(.sel):not(.grabbed){transform:none;box-shadow:2px 3px 10px var(--sh)}
+  .lbtn:hover,.gbtn:hover,.btn:hover:not(:disabled){transform:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Main : visible en permanence, simplement atténuée quand ce n'est pas mon tour */
+.card{-webkit-touch-callout:none}
+#hrows{min-height:74px}
+/* Toutes les cartes à la même taille, réduite si besoin pour que la main entière et
+   les boutons tiennent à l'écran sans défilement */
+#hrows .hline > .card{flex:0 1 calc((100% - (var(--cols,4) - 1)*7px)/var(--cols,4))!important;
+  max-width:clamp(46px,calc((100vh - 372px)/var(--rows,1)*.7),96px)!important}
+.sc{position:relative}
+.sc-emoji{position:absolute;right:-6px;top:-8px;font-size:1.2rem;line-height:1;animation:emoji-pop .3s ease;z-index:2}
+@media(max-width:600px){#opp-area{display:none}}  /* déjà visible dans les scores */
+.btn{justify-content:center;align-items:center}
+#tuto-offer .lbtn{justify-content:center}
+#hrows .card{transition:transform .15s,box-shadow .15s,opacity .2s}
+#hrows .card.idle{opacity:.78;cursor:default}
+.card.mg::after{content:'';position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--mg);border-radius:0 0 8px 8px}
+.card.nohov:hover{transform:none}
+#deck-pile,#disc-pile{border-radius:11px}
+#disc-pile.drop{outline:3px dashed var(--gold);outline-offset:4px;cursor:pointer}
+#disc-pile.drop .card{cursor:pointer!important}
+.bsm{padding:.42rem .7rem;font-size:.78rem;min-height:34px}
+.htbar{flex-wrap:nowrap}.hlbl{min-width:0;overflow:hidden;text-overflow:ellipsis}.htools{flex-wrap:nowrap}
+.mz #mzgroups{display:flex;flex-wrap:wrap;gap:.35rem}
+
+/* Boutons d'action toujours à portée de pouce */
+.abar{flex-wrap:nowrap;position:sticky;bottom:0;z-index:30;padding:.45rem .15rem calc(.45rem + env(safe-area-inset-bottom));align-items:center;
+  background:linear-gradient(to top,var(--bg2) 70%,transparent)}
+.abar .bred,.abar .bgreen{min-height:48px;min-width:112px;font-size:.88rem}
+.abar .bgreen:not(:disabled){animation:pulse-gold 1.5s infinite}
+
+@media(max-width:400px){.abar .btn{padding-left:.6rem;padding-right:.6rem}.abar .bred,.abar .bgreen{min-width:0;font-size:.8rem;flex:0 1 auto}}
+.abar .btn{white-space:nowrap}
+/* Thème clair : textes du plateau lisibles */
+[data-theme="light"] .card:not(.wild):not(.joker):not(.cback){background:#fff}
+[data-theme="light"] .plbl,[data-theme="light"] .dcnt,[data-theme="light"] .sc-nm{color:rgba(0,0,0,.6)!important}
+[data-theme="light"] .hlbl{color:rgba(0,0,0,.65)!important}
+[data-theme="light"] .bsm{color:rgba(0,0,0,.7);border-color:rgba(0,0,0,.25);background:rgba(255,255,255,.4)}
+[data-theme="light"] .bsm.gold{color:#6b4e00;border-color:var(--gold);background:rgba(200,160,0,.25)}
+[data-theme="light"] .abar>span{color:rgba(0,0,0,.6)!important}
+
+/* En partie, les paramètres passent en haut : ils ne gênent plus la main */
+body[data-scr="game"] #settings-fab{top:.45rem;bottom:auto;right:.45rem;width:2.4rem;height:2.4rem}
+body[data-scr="game"] .hdr{padding-right:3.2rem}
+.set-row .ui-toggle-btn{min-width:48px;min-height:40px;font-size:1rem}
+.set-act{padding:.8rem;border-radius:12px;border:1px solid rgba(200,160,0,.3);background:rgba(0,0,0,.25);color:#fff;
+  font-family:'Cinzel',serif;font-size:.85rem;cursor:pointer;text-align:left}
+.set-act.quit{border-color:rgba(239,83,80,.5);color:#ff9a96}
+#set-close{width:44px;height:44px;top:.2rem;right:.3rem}
+.back-btn{min-height:40px;padding:.45rem .9rem}
+
+/* Accueil */
+.lbtn.primary{background:linear-gradient(135deg,#c8a000,#f0c830);border-color:#f0c830;color:#0a0a0a;box-shadow:0 4px 24px rgba(200,160,0,.28)}
+.lbtn.primary .lbtn-sub{color:rgba(0,0,0,.62)}
+.lobby-mini{display:flex;gap:.6rem}
+.lobby-mini .lbtn{flex:1;min-width:0;flex-direction:column;gap:.25rem;padding:.75rem .3rem;font-size:.72rem;letter-spacing:.03em;text-align:center;justify-content:center}
+.lbtn-sub{font-size:.8rem;color:rgba(255,255,255,.55)}
+.auth-skip{font-size:.85rem;color:rgba(255,255,255,.55);padding:.35rem}
+.auth-skip.guest{border:1.5px solid rgba(200,160,0,.4);border-radius:10px;color:var(--gold2);text-decoration:none;padding:.7rem;font-family:'Cinzel',serif}
+[data-theme="light"] .auth-skip{color:var(--text-muted)}
+[data-theme="light"] .auth-skip.guest{color:var(--gold)}
+[data-theme="light"] .profile-badge{color:var(--text-muted);border-color:rgba(0,0,0,.15)}
+
+/* Confirmation */
+#cr-confirm{position:fixed;inset:0;z-index:760;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:1.5rem}
+#cr-confirm.on{display:flex}
+#cr-confirm>div{background:#0d3b1e;border:1px solid var(--gold);border-radius:16px;padding:1.4rem;max-width:340px;width:100%;text-align:center;color:#fff}
+#cr-confirm h3{font-family:'Cinzel',serif;color:var(--gold2);font-size:1.1rem;margin-bottom:.6rem}
+#cr-confirm p{font-size:.95rem;line-height:1.5;margin-bottom:1.1rem;color:rgba(255,255,255,.75)}
+#cr-confirm button{width:100%;min-height:46px;margin-top:.5rem}
 </style>
 </head>
 <body>
@@ -718,6 +789,12 @@ h1{font-family:'Cinzel',serif;font-size:clamp(2rem,7vw,4rem);color:var(--gold);
       <span class="set-lbl">Sons</span>
       <button class="ui-toggle-btn" id="sound-btn" onclick="toggleSound()" title="Sons">🔊</button>
     </div>
+    <div class="set-row">
+      <span class="set-lbl">Vitesse de l'IA</span>
+      <button class="ui-toggle-btn" id="ai-speed-btn" onclick="toggleAiSpeed()">🐢</button>
+    </div>
+    <button class="set-act" onclick="closeSettings();openRules()">📖 Règles du jeu</button>
+    <button class="set-act quit" id="set-quit" style="display:none" onclick="closeSettings();askQuitGame()">🚪 Quitter la partie</button>
     <div class="set-discord">
       <div class="sd-t">💬 Rejoins la communauté !</div>
       <div class="sd-d">Mises à jour, entraide et bonne humeur sur notre Discord 5 Rois.</div>
@@ -847,17 +924,12 @@ h1{font-family:'Cinzel',serif;font-size:clamp(2rem,7vw,4rem);color:var(--gold);
   </div>
 </div>
 
-<!-- ══ TUTORIEL ══ -->
-<div id="tutorial-overlay">
-  <div class="tuto-card">
-    <div class="tuto-icon" id="tuto-icon">👑</div>
-    <div class="tuto-title" id="tuto-title">Bienvenue !</div>
-    <div class="tuto-body" id="tuto-body"></div>
-    <div class="tuto-dots" id="tuto-dots"></div>
-    <div class="tuto-btns">
-      <button class="tuto-btn skip" onclick="skipTutorial()">Passer</button>
-      <button class="tuto-btn next" id="tuto-next-btn" onclick="nextTutoStep()">Suivant →</button>
-    </div>
+<!-- ══ CONFIRMATION ══ -->
+<div id="cr-confirm" onclick="if(event.target===this)closeConfirm()">
+  <div role="dialog" aria-modal="true">
+    <h3 id="cf-title"></h3><p id="cf-body"></p>
+    <button class="btn bred" id="cf-yes"></button>
+    <button class="btn" style="background:rgba(255,255,255,.1);color:#fff" id="cf-no" onclick="closeConfirm()"></button>
   </div>
 </div>
 
@@ -890,7 +962,7 @@ h1{font-family:'Cinzel',serif;font-size:clamp(2rem,7vw,4rem);color:var(--gold);
     <div class="auth-err" id="auth-err"></div>
     <button class="gbtn" id="auth-btn" onclick="doAuth()">Se connecter</button>
     <div class="auth-skip" id="forgot-pwd-link" onclick="doForgotPassword()">Mot de passe oublié ?</div>
-    <div class="auth-skip" id="auth-skip-btn" onclick="skipAuth()">Continuer sans compte</div>
+    <div class="auth-skip guest" id="auth-skip-btn" role="button" onclick="skipAuth()">Continuer sans compte</div>
   </div>
 </div>
 
@@ -903,27 +975,25 @@ h1{font-family:'Cinzel',serif;font-size:clamp(2rem,7vw,4rem);color:var(--gold);
       <span class="lbtn-icon">▶️</span>
       <div><div>Reprendre la partie</div><div class="lbtn-sub">Continuer votre partie solo en cours</div></div>
     </button>
-    <button class="lbtn" onclick="show('s-local')">
-      <span class="lbtn-icon">🖥️</span>
-      <div><div>Jouer en local</div><div class="lbtn-sub">Même appareil, 1 à 8 joueurs avec passation</div></div>
+    <button class="lbtn primary" id="quick-btn" onclick="quickPlay()">
+      <span class="lbtn-icon">🤖</span>
+      <div><div>Jouer contre l'IA</div><div class="lbtn-sub">Une partie tout de suite, en un appui</div></div>
     </button>
     <button class="lbtn" onclick="show('s-net')">
       <span class="lbtn-icon">📡</span>
       <div><div>Multijoueur en ligne</div><div class="lbtn-sub">Chaque joueur sur son propre appareil</div></div>
     </button>
-    <button class="lbtn" onclick="show('s-rules')">
-      <span class="lbtn-icon">📖</span>
-      <div><div>Règles du jeu</div><div class="lbtn-sub">Suites, familles, Bonus et stratégies</div></div>
+    <button class="lbtn" onclick="show('s-local')">
+      <span class="lbtn-icon">🖥️</span>
+      <div><div>Jouer en local</div><div class="lbtn-sub">Même appareil, 1 à 8 joueurs avec passation</div></div>
     </button>
-    <button class="lbtn" onclick="show('s-friends')" id="friends-btn" style="display:none">
-      <span class="lbtn-icon">👥</span>
-      <div><div>Amis</div><div id="friends-btn-sub" class="lbtn-sub">Gérer votre liste d'amis</div></div>
-    </button>
-    <button class="lbtn" onclick="openLeaderboard()">
-      <span class="lbtn-icon">🏆</span>
-      <div><div>Classement global</div><div class="lbtn-sub">Victoires, % victoires, score moyen</div></div>
-    </button>
+    <div class="lobby-mini">
+      <button class="lbtn" onclick="openRules()"><span class="lbtn-icon">📖</span><span>Règles</span></button>
+      <button class="lbtn" onclick="show('s-friends')" id="friends-btn" style="display:none"><span class="lbtn-icon">👥</span><span>Amis</span></button>
+      <button class="lbtn" onclick="openLeaderboard()"><span class="lbtn-icon">🏆</span><span>Classement</span></button>
+    </div>
   </div>
+  <div id="lobby-login" class="profile-badge" style="display:none" onclick="show('s-auth')">👤 <span>Se connecter ou créer un compte</span></div>
   <div id="lobby-profile" class="profile-badge" onclick="showProfile()" style="display:none">
     <span id="lobby-avatar" class="av-display av-xs"></span>
     <span id="lobby-pseudo-lbl"></span>
@@ -935,10 +1005,10 @@ h1{font-family:'Cinzel',serif;font-size:clamp(2rem,7vw,4rem);color:var(--gold);
 <!-- ══ RÈGLES ══ -->
 <div id="s-rules" class="scr" style="justify-content:flex-start;padding:1.5rem 1rem;overflow-y:auto;gap:0">
   <div style="width:100%;max-width:480px;margin:0 auto">
-    <button class="back-btn" onclick="show('s-lobby')" style="margin-bottom:1.2rem">← Retour</button>
+    <button class="back-btn" onclick="closeRules()" style="margin-bottom:1.2rem">← Retour</button>
     <h2 style="font-family:'Cinzel',serif;color:var(--gold);font-size:1.4rem;text-align:center;margin-bottom:1.5rem">📖 Règles du jeu</h2>
 
-    <button class="gbtn" id="rules-tuto-btn" style="width:100%;padding:.7rem;margin-bottom:1.5rem;font-size:.95rem" onclick="startTutorial()">🎓 Lancer le tutoriel interactif</button>
+    <button class="gbtn" id="rules-tuto-btn" style="width:100%;padding:.7rem;margin-bottom:1.5rem;font-size:.95rem" onclick="tutorialFromRules()">🎓 Lancer le tutoriel interactif</button>
 
     <div style="display:flex;flex-direction:column;gap:1rem">
 
@@ -1252,8 +1322,8 @@ let _soundEnabled = localStorage.getItem('cinqr_sound') !== '0';
 const EMOJI_DURATION = 3000; // ms d'affichage
 
 // ══ QUOI DE NEUF ══
-const APP_VERSION='2.0.7';
-const GAME_VERSION='2.0.7'; // version affichée au joueur (écran des règles) — à mettre à jour à chaque build
+const APP_VERSION='2.1.0';
+const GAME_VERSION='2.1.0'; // version affichée au joueur (écran des règles) — à mettre à jour à chaque build
 const WN_FEATURES=[
   {v:'1.0',icon:'🤖',bg:'#311b92,#4527a0',title:'Jeu contre l\'IA',img:'img/wn/ia.png',
    desc:'Jouez seul contre 1 à 7 adversaires IA. Depuis le lobby appuyez sur <b>Partie locale</b>, choisissez le nombre de joueurs et basculez chaque slot en <b>Humain</b> ou <b>IA</b>.'},
@@ -1295,6 +1365,8 @@ const WN_FEATURES=[
    desc:'Modifiez votre pseudonyme depuis votre <b>profil</b> en appuyant sur l\'icône ✏️. Le changement est possible une fois tous les 30 jours.'},
   {v:'1.9',icon:'↩️',bg:'#0d47a1,#1565c0',title:'Annuler un coup',img:'img/wn/annuler.png',
    desc:'En partie <b>solo contre l\'IA</b>, vous pouvez désormais <b>annuler votre pioche</b> pour re-choisir entre la pioche et la défausse. Vous disposez de <b>3 annulations gratuites</b> par compte, puis d\'une courte vidéo récompensée pour continuer. Le bouton <b>↩️ Annuler</b> apparaît juste après avoir pioché.'},
+  {v:'2.1',icon:'✨',bg:'#1b5e20,#2e7d32',title:'Plus fluide, plus simple',
+   desc:"Touche « Groupes » pour ranger ta main et voir tes combinaisons, pose ta carte en touchant la défausse, et quitte une partie solo quand tu veux : elle est sauvegardée."},
 ];
 const SORD={};SUITS.forEach((s,i)=>SORD[s]=i);
 const VALS=[3,4,5,6,7,8,9,10,11,12,13];
@@ -1317,9 +1389,78 @@ function show(id){
     if(!el)return;
     el.classList.toggle('on',s===id);
   });
+  if(document.body.dataset.scr!==id){document.body.dataset.scr=id;window.scrollTo(0,0);}
   // Rafraîchir la config locale à chaque ouverture pour injecter le pseudo connecté
   if(id==='s-local')buildLS();
-  if(id==='s-lobby'){_refreshResumeBtn();maybeOfferTutorial();}
+  if(id==='s-lobby'){
+    _refreshResumeBtn();maybeOfferTutorial();
+    const lg=document.getElementById('lobby-login');if(lg)lg.style.display=CUR_USER?'none':'flex';
+  }
+}
+
+// ══ CONFIRMATION, RÈGLES, SORTIE DE PARTIE, BOUTON RETOUR ══
+function askConfirm(title,body,yes,no,fn){
+  document.getElementById('cf-title').textContent=title;
+  document.getElementById('cf-body').textContent=body;
+  const y=document.getElementById('cf-yes');y.textContent=yes;y.onclick=()=>{closeConfirm();fn();};
+  document.getElementById('cf-no').textContent=no;
+  document.getElementById('cr-confirm').classList.add('on');
+}
+function closeConfirm(){document.getElementById('cr-confirm').classList.remove('on');}
+function _inGame(){return !!(G||GS)&&document.body.dataset.scr==='game';}
+
+// Les règles se consultent aussi en pleine partie, sans la perdre
+let _rulesFrom='s-lobby';
+function openRules(){
+  const cur=document.body.dataset.scr;
+  if(cur!=='s-rules')_rulesFrom=cur||'s-lobby';
+  document.getElementById('rules-tuto-btn').style.display=_rulesFrom==='s-lobby'?'':'none';
+  show('s-rules');
+}
+function closeRules(){show(_rulesFrom);if(_rulesFrom==='game')render();}
+function tutorialFromRules(){
+  if(!hasSavedGame()){startTutorial();return;}
+  askConfirm(crT('Nouvelle partie ?'),crT('Ta partie en cours sera remplacée.'),crT('Commencer le tuto'),crT('Annuler'),startTutorial);
+}
+
+function askQuitGame(){
+  if(window.TUTO&&TUTO.active){tutoQuit();return;}
+  const solo=!NET.mode&&G&&numHumans()===1;
+  const body=solo?"Ta partie est sauvegardée : tu pourras la reprendre depuis l'accueil."
+    :NET.mode==='host'?"La partie s'arrêtera pour tous les joueurs."
+    :NET.mode==='guest'?"L'IA jouera à ta place jusqu'à la fin."
+    :"La partie en cours sera perdue.";
+  askConfirm(crT('Quitter la partie ?'),crT(body),crT('Quitter'),crT('Continuer la partie'),()=>{
+    if(NET.mode==='guest')gsend({action:'leave'});
+    backToSetup();
+  });
+}
+
+// Bouton « Retour » d'Android. Renvoie true si l'appli a géré l'appui,
+// false s'il faut quitter (on est sur l'écran d'accueil).
+function crBack(){
+  const on=(id,c)=>document.getElementById(id)?.classList.contains(c);
+  if(on('cr-confirm','on')){closeConfirm();return true;}
+  if(on('color-modal','open')){closeColorModal();return true;}
+  if(on('settings-ov','on')){closeSettings();return true;}
+  if(on('wn-modal','open')){closeWnModal();return true;}
+  if(on('emoji-picker','open')){document.getElementById('emoji-picker').classList.remove('open');return true;}
+  if(document.getElementById('profile-modal').style.display==='flex'){closeProfileModal();return true;}
+  switch(document.body.dataset.scr){
+    case 'game':askQuitGame();return true;
+    case 's-rules':closeRules();return true;
+    case 's-waiting':abortNet();return true;
+    case 's-spectator':abortSpectator();return true;
+    case 'endscreen':backToSetup();return true;
+    case 's-local':case 's-net':case 's-friends':case 's-leaderboard':show('s-lobby');return true;
+  }
+  return false;
+}
+
+function _refreshAiSpeed(){const b=document.getElementById('ai-speed-btn');if(b)b.textContent=_aiFast?'🐇':'🐢';}
+function toggleAiSpeed(){
+  _aiFast=!_aiFast;try{localStorage.setItem('cr_ai_fast',_aiFast?'1':'0');}catch(e){}
+  _refreshAiSpeed();
 }
 
 // ══ FORMAT DE PARTIE ══
@@ -1350,6 +1491,11 @@ function buildFmtRow(id,cur,setFn){
 
 // ══ LOCAL SETUP ══
 let LSP=[{name:'Joueur 1',isHuman:true},{name:'IA',isHuman:false}];
+// Dernière configuration utilisée, retrouvée au lancement suivant
+try{
+  const c=JSON.parse(localStorage.getItem('cr_local_cfg')||'null');
+  if(c&&Array.isArray(c.p)&&c.p.length>=2&&c.p.length<=8&&c.p.every(p=>p&&typeof p.name==='string')){LSP=c.p;LS_START=c.sr===4?4:1;}
+}catch(e){}
 
 // Nom affiché d'un joueur local. Les noms PAR DÉFAUT suivent la langue ;
 // un nom saisi par l'utilisateur (custom) est conservé tel quel.
@@ -1434,26 +1580,74 @@ function vMeld(cs,bv){return cs.length>=3&&(vRun(cs,bv)||vSet(cs,bv))}
 function meldLbl(cs,bv){if(!cs||!cs.length)return'Vide';if(cs.length<3)return`${cs.length}/3`;if(vRun(cs,bv))return'Suite ✓';if(vSet(cs,bv))return'Famille ✓';return'Invalide'}
 function meldCls(cs,bv){if(!cs||!cs.length)return'';if(cs.length<3)return'near';return vMeld(cs,bv)?'valid':''}
 
-function cwf(first,rest,k){const res=[];function go(i,cur){if(cur.length===k){res.push([first,...cur]);return}const need=k-cur.length;for(let j=i;j<=rest.length-need;j++)go(j+1,[...cur,rest[j]])}go(0,[]);return res}
-
-let _pi=0;
-function partMelds(cards,bv){_pi=0;const s=[...cards].sort((a,b)=>isWild(a,bv)!==isWild(b,bv)?(isWild(a,bv)?1:-1):a.val-b.val||(SORD[a.suit]-SORD[b.suit]));return _tp(s,bv)}
-function _tp(cs,bv){if(_pi++>80000)return null;if(!cs.length)return[];if(cs.length<3)return null;const first=cs[0],rest=cs.slice(1);for(let sz=3;sz<=Math.min(cs.length,8);sz++)for(const combo of cwf(first,rest,sz-1))if(vMeld(combo,bv)){const rem=cs.filter(c=>!combo.some(m=>m.id===c.id));const r=_tp(rem,bv);if(r!==null)return[combo,...r]}return null}
-
-let _bpi=0;
-function bestMelds(hand,bv){
-  _bpi=0;const s=[...hand].sort((a,b)=>isWild(a,bv)!==isWild(b,bv)?(isWild(a,bv)?1:-1):a.val-b.val);
-  let bScore=s.reduce((t,c)=>t+cpts(c,bv),0),bM=[];
-  function try_(rem,melds,acc){
-    if(_bpi++>120000)return;
-    const sc=acc+rem.reduce((t,c)=>t+cpts(c,bv),0);
-    if(sc<bScore){bScore=sc;bM=[...melds]}
-    if(sc===acc||rem.length<3)return;
-    const first=rem[0],rest=rem.slice(1);
-    for(let sz=3;sz<=Math.min(rem.length,7);sz++)for(const combo of cwf(first,rest,sz-1))if(vMeld(combo,bv))try_(rem.filter(c=>!combo.some(m=>m.id===c.id)),[...melds,combo],acc);
-    try_(rest,melds,acc+cpts(first,bv));
+// ── Recherche de la meilleure répartition ──
+// Les cartes « naturelles » sont traitées une à une avec mémorisation (masque de bits
+// + nombre d'atouts restants). Les atouts sont interchangeables : on en dépense le
+// minimum, et ceux qui restent rejoignent n'importe quel groupe déjà formé.
+// Résultat exact, en moins d'une milliseconde ou presque même avec 14 cartes.
+function _solve(cards,bv){
+  const nat=cards.filter(c=>!isWild(c,bv)).sort((a,b)=>a.val-b.val||SORD[a.suit]-SORD[b.suit]);
+  const wilds=cards.filter(c=>isWild(c,bv)).sort((a,b)=>cpts(b,bv)-cpts(a,bv));
+  const n=nat.length,memo=new Map();
+  // Renvoie {pts, meld:[index naturel | -1 pour un atout], next}
+  function rec(mask,w){
+    if(!mask)return{pts:0};
+    const key=mask*32+w,known=memo.get(key);if(known)return known;
+    let f=0;while(!(mask>>f&1))f++;
+    const c=nat[f],rest=mask&~(1<<f);
+    const skip=rec(rest,w);
+    let best={pts:skip.pts+cpts(c,bv),next:skip};
+    const attempt=(used,cost,meld)=>{
+      if(cost>w||best.pts===0)return;
+      const sub=rec(mask&~used,w-cost);
+      if(sub.pts<best.pts)best={pts:sub.pts,meld,next:sub};
+    };
+    // Familles contenant c
+    const same=[];for(let i=f+1;i<n;i++)if((mask>>i&1)&&nat[i].val===c.val)same.push(i);
+    for(let sub=(1<<same.length)-1;sub>=0;sub--){
+      let used=1<<f;const meld=[f];
+      same.forEach((i,k)=>{if(sub>>k&1){used|=1<<i;meld.push(i);}});
+      const cost=Math.max(0,3-meld.length);for(let k=0;k<cost;k++)meld.push(-1);
+      attempt(used,cost,meld);
+    }
+    // Suites dont c est la plus petite carte
+    (function run(v,used,cost,meld){
+      const pad=Math.max(0,3-meld.length);
+      if(meld[meld.length-1]!==-1)attempt(used,cost+pad,pad?[...meld,...Array(pad).fill(-1)]:meld);
+      if(v>13)return;
+      let i=-1;for(let k=f+1;k<n;k++)if((mask>>k&1)&&nat[k].suit===c.suit&&nat[k].val===v){i=k;break;}
+      if(i>=0)run(v+1,used|1<<i,cost,[...meld,i]);
+      if(cost<w)run(v+1,used,cost+1,[...meld,-1]);
+    })(c.val+1,1<<f,0,[f]);
+    memo.set(key,best);return best;
   }
-  try_(s,[],0);return{melds:bM,score:bScore};
+  let node=rec((1<<n)-1,wilds.length),score=node.pts;
+  const melds=[],free=[...wilds];
+  for(;node;node=node.next)if(node.meld)melds.push(node.meld.map(i=>i<0?free.shift():nat[i]));
+  if(free.length){
+    if(melds.length)melds[0].push(...free);
+    else if(free.length>=3)melds.push(free);
+    else score+=free.reduce((t,c)=>t+cpts(c,bv),0);
+  }
+  return{melds,score};
+}
+// Découpe TOUTES les cartes en groupes, ou null si c'est impossible.
+function partMelds(cards,bv){
+  const{melds,score}=_solve(cards,bv);
+  return score===0?melds:null;
+}
+function bestMelds(hand,bv){return _solve(hand,bv);}
+
+// Meilleure façon d'abattre maintenant : parmi les défausses possibles, on évite
+// de donner un atout ou un Joker au joueur suivant.
+function bestGoOut(hand,bv){
+  let best=null;
+  for(const c of hand){
+    if(best&&(isWild(c,bv)||(!isWild(best.discard,bv)&&c.val<=best.discard.val)))continue;
+    const m=partMelds(hand.filter(x=>x!==c),bv);
+    if(m)best={discard:c,melds:m};
+  }
+  return best;
 }
 
 function findGoOut(hand,bv){for(let i=0;i<hand.length;i++){const rest=hand.filter((_,j)=>j!==i);const m=partMelds(rest,bv);if(m!==null)return{discard:hand[i],melds:m}}return null}
@@ -1532,8 +1726,18 @@ function _onFirebaseDenied(){
     document.body.appendChild(ov);
   }catch(e){}
 }
+// Les données de la base viennent d'autres joueurs (pseudos, avatars, emojis…) et sont
+// affichées via innerHTML : on neutralise ce qui pourrait former une balise.
+function _scrub(v){
+  if(typeof v==='string')return v.replace(/[<>"`]/g,'');
+  if(Array.isArray(v))return v.map(_scrub);
+  if(v&&typeof v==='object'){const o={};for(const k in v)o[_scrub(k)]=_scrub(v[k]);return o;}
+  return v;
+}
+// Chaîne placée entre apostrophes dans un attribut onclick="…"
+function _js(v){return String(v).replace(/[\\']/g,'\\$&').replace(/&/g,'&amp;');}
 async function fbGet(path){
-  try{const a=await _fbAuthSuffix();const r=await fetch(DB_URL+'/'+path+'.json'+a);if(!r.ok)return null;return r.json();}catch(e){return null;}
+  try{const a=await _fbAuthSuffix();const r=await fetch(DB_URL+'/'+path+'.json'+a);if(!r.ok)return null;return _scrub(await r.json());}catch(e){return null;}
 }
 async function fbSet(path,data){
   try{const a=await _fbAuthSuffix();const r=await fetch(DB_URL+'/'+path+'.json'+a,{method:'PUT',body:JSON.stringify(data),headers:{'Content-Type':'application/json'}});if(r&&(r.status===401||r.status===403))_onFirebaseDenied();}catch(e){}
@@ -1641,15 +1845,24 @@ function _startHostPolling(){
     if(NET.roomCode&&NET.mode==='host')
       fbSet('cinqrois_rooms/'+NET.roomCode+'/lastSeen',Date.now());
   },30000);
+  let busy=false,turnKey='',turnSince=0;
   NET._poll=setInterval(async()=>{
-    if(!NET.roomCode)return;
+    if(!NET.roomCode||busy)return;   // ne pas empiler les requêtes sur un réseau lent
+    busy=true;
     try{
+      // Joueur distant muet (appli fermée, réseau coupé) : son propre minuteur aurait
+      // déjà joué à 60 s. Au-delà de 90 s, l'hôte joue pour lui afin de débloquer la table.
+      if(G&&G.cur!==0&&G.players[G.cur].isHuman&&(G.phase==='draw'||G.phase==='act')){
+        const k=G.round+'-'+G.cur+'-'+G.phase;
+        if(k!==turnKey){turnKey=k;turnSince=Date.now();}
+        else if(Date.now()-turnSince>90000){turnKey='';_autoPlay();}
+      }else turnKey='';
       const guests=await fbGet('cinqrois_rooms/'+NET.roomCode+'/guests');
       if(guests&&typeof guests==='object'){
         for(const [idx,g] of Object.entries(guests)){
           const i=parseInt(idx);
           if(i>0&&!NET._guestNames[i]){
-            NET._guestNames[i]=(g&&g.name)||(('Joueur ')+(i+1));
+            NET._guestNames[i]=String((g&&g.name)||'').slice(0,14)||(('Joueur ')+(i+1));
             NET._guestAvatars=NET._guestAvatars||{};
             NET._guestAvatars[i]=(g&&g.avatar)||'👤';
             updateWaitingList();
@@ -1667,12 +1880,14 @@ function _startHostPolling(){
             processed[key]=true;
             fbDel('cinqrois_rooms/'+NET.roomCode+'/actions/'+key);
             const gIdx=msg.playerIdx;
+            if(msg.action==='leave'){_guestLeft(gIdx);continue;}
             if(G.cur!==gIdx)continue;
             applyAction(msg,gIdx);
           }
         }
       }
     }catch(e){console.error('Poll error:',e);}
+    finally{busy=false;}
   },800);
 }
 
@@ -1774,13 +1989,16 @@ async function _joinRoom(){
 
 function _startGuestPolling(gIdx){
   if(NET._poll)clearInterval(NET._poll);
-  let lastState=null;
-  let nullCount=0;
+  NET._guestState=null;
+  let nullCount=0,busy=false;
   let resyncCount=0; // compteur pour éviter les boucles infinies
   const MAX_RESYNC=5;
   NET._poll=setInterval(async()=>{
-    if(!NET.roomCode)return;
+    if(!NET.roomCode||busy)return;
+    busy=true;
     const state=await fbGet('cinqrois_rooms/'+NET.roomCode+'/state/'+gIdx);
+    busy=false;
+    if(NET.mode!=='guest'||!NET.roomCode)return;   // quitté pendant la requête
     if(!state){
       nullCount++;
       if(nullCount>=10&&GS&&resyncCount<MAX_RESYNC){
@@ -1790,15 +2008,16 @@ function _startGuestPolling(gIdx){
       } else if(resyncCount>=MAX_RESYNC){
         // Hôte définitivement parti → afficher erreur et arrêter
         clearInterval(NET._poll);NET._poll=null;
-        showWErr('L\'hôte s\'est déconnecté. La partie est terminée.');
         fbDel('cinqrois_rooms/'+NET.roomCode+'/guests/'+gIdx);
+        backToSetup();
+        _showToast(crT("L'hôte a quitté la partie."),5000);
       }
       return;
     }
     nullCount=0;resyncCount=0;
     const s=JSON.stringify(state);
-    if(s===lastState)return;
-    lastState=s;
+    if(s===NET._guestState)return;
+    NET._guestState=s;
     if(state.t==='welcome'){
       const hostName=state.hostName||'Hôte';
       document.getElementById('w-msg').textContent=`Connecté ! En attente que ${hostName} démarre...`;
@@ -1821,28 +2040,44 @@ function _startGuestPolling(gIdx){
     if(state.t==='state'){
       const wasGame=GS!==null;
       const wasOver=GS&&GS.gameOver;
-      GS=state;
+      const prev=GS;
+      GS=state;NET._guestPrev=null;
       // Revanche détectée : l'hôte a relancé une partie
       if(wasOver&&!GS.gameOver){
         GSL={selCard:null,meldGroups:[],sortBy:null};
         show('game');setBadge();
         document.getElementById('rematch-status').style.display='none';
       } else if(!wasGame){show('game');setBadge();}
-      const prevCur=wasGame?(GS._prevCur??-1):-1;
-      if(GS.cur===GS.myIdx){
-        if(!wasGame||prevCur!==GS.myIdx){
-          GSL.selCard=null;GSL.meldGroups=[];
-          notifyMyTurn(GS.players[GS.myIdx].name,GS.players[GS.myIdx].color,GS.goingOut!==-1?'⚡ Dernier tour !':'Piochez une carte');
-        }
-      }
-      GS._prevCur=GS.cur;
-      if(GSL.sortBy)guestApplySort();
+      // Prévenir seulement au DÉBUT du tour (et pas à chaque mise à jour reçue, ce qui
+      // relançait l'alerte et effaçait la sélection en cours).
+      const myTurn=GS.cur===GS.myIdx&&(GS.phase==='draw'||GS.phase==='act');
+      if(!prev||prev.round!==GS.round)_resetHandAnim();
+      if(myTurn&&(!prev||prev.cur!==GS.cur||prev.round!==GS.round||prev.gameOver)){
+        GSL.selCard=null;GSL.meldGroups=[];
+        notifyMyTurn(GS.players[GS.myIdx].name,GS.players[GS.myIdx].color,GS.goingOut!==-1?'⚡ '+crT('Dernier tour !'):crT('Piochez une carte'));
+      }else if(myTurn&&GS.phase==='act'&&prev.handLen!==(GS.myHand||[]).length)_startTurnTimer();
+      if(!myTurn)_stopTurnTimer();
+      GS.handLen=(GS.myHand||[]).length;
+      if(!GSL.sortBy)GSL.sortBy=_sortPref;
+      if(GSL.sortBy)GS.myHand=sortHand(GS.myHand||[],GSL.sortBy,GS.bv);
       renderGuest();
       if(GS.phase==='round_end')showPopupFromGS();
       if(GS.gameOver)showEndFromGS();
     }
-    if(state.t==='error'){document.getElementById('msgb').textContent=state.msg;document.getElementById('msgb').className='msgb alert';}
-  },1000);
+    if(state.t==='error'&&GS){
+      if(NET._guestPrev){GS=NET._guestPrev;NET._guestPrev=null;renderGuest();}   // annuler l'affichage anticipé
+      document.getElementById('msgb').textContent=state.msg;document.getElementById('msgb').className='msgb alert';}
+  },800);
+}
+
+// Affichage anticipé côté invité : on montre l'effet du coup sans attendre l'aller-retour
+// réseau, et on bloque les doubles appuis. Sans réponse après 6 s, on relit l'état de l'hôte.
+function _guestOptimistic(change){
+  NET._guestPrev=JSON.parse(JSON.stringify(GS));
+  GS.phase='wait';if(change)change();
+  renderGuest();
+  clearTimeout(NET._guestRetry);
+  NET._guestRetry=setTimeout(()=>{if(GS&&GS.phase==='wait')NET._guestState=null;},6000);
 }
 
 function gsend(msg){
@@ -1863,7 +2098,7 @@ function buildPkt(pi){
   const bv=getBV();
   return{
     t:'state',
-    round:G.round,bv:bv,phase:G.phase,cur:G.cur,goingOut:G.goingOut,
+    round:G.round,startRound:G.startRound,bv:bv,phase:G.phase,cur:G.cur,goingOut:G.goingOut,
     jokerCanTake:G.jokerCanTake,
     lastTurnsArr:[...G.lastTurns],deckCount:G.deck.length,
     discardTop:G.discard.length?Object.assign({},G.discard[G.discard.length-1]):null,
@@ -1884,7 +2119,7 @@ function buildSpectatorPkt(){
   const bv=getBV();
   return{
     t:'spectator_state',
-    round:G.round,bv,phase:G.phase,cur:G.cur,goingOut:G.goingOut,
+    round:G.round,startRound:G.startRound,bv,phase:G.phase,cur:G.cur,goingOut:G.goingOut,
     deckCount:G.deck.length,
     discardTop:G.discard.length?Object.assign({},G.discard[G.discard.length-1]):null,
     msg:G.msg,
@@ -1980,7 +2215,7 @@ function _cleanupNet(){
 }
 
 function abortNet(){
-  _cleanupNet();NET.mode=null;G=null;GS=null;setBadge();show('s-lobby');
+  _gameEpoch++;_cleanupNet();NET.mode=null;G=null;GS=null;setBadge();show('s-lobby');
 }
 
 function showNetErr(msg){const e=document.getElementById('net-err');e.textContent=msg;e.style.display='block'}
@@ -2002,6 +2237,14 @@ function retryConnect(){
 let G=null;
 function getBV(){return G.round+2}
 function numHumans(){return G.players.filter(p=>p.isHuman).length}
+// Joueur dont la main est affichée sur CET appareil : l'hôte en ligne, l'unique
+// humain en solo (sa main reste visible pendant le tour de l'IA), sinon le joueur
+// courant s'il est humain (passation). -1 = aucune main à montrer.
+function shownIdx(){
+  if(NET.mode==='host')return 0;
+  if(numHumans()===1)return G.players.findIndex(p=>p.isHuman);
+  return G.players[G.cur].isHuman?G.cur:-1;
+}
 
 // ══════════════════════════════════════════
 //  ANNULATION DE COUP (solo IA uniquement)
@@ -2060,7 +2303,7 @@ function onUndoClick(){
       setMsg('Chargement de la pub…','');
       window.Android.showRewarded();
     } else {
-      setMsg('Pub indisponible sur cette plateforme.','alert');
+      setMsg('Pub indisponible sur cette plateforme.','alert');render();
     }
   }
 }
@@ -2120,17 +2363,31 @@ function resumeGame(){
   try{
     G = JSON.parse(raw, (k,v)=> (v && v.__set) ? new Set(v.__set) : v);
   }catch(e){ setMsg('Sauvegarde illisible, impossible de reprendre.','alert'); return; }
+  _gameEpoch++;_resetHandAnim();
   window._undoSnap = null; window._pendingUndo = false;
   if(typeof loadFreeUndos==='function') loadFreeUndos();
   show('game'); if(typeof setBadge==='function') setBadge();
-  if(G.phase==='ai_turn'){ render(); setTimeout(doAI, 900); }        // relancer l'IA
+  if(G.phase==='ai_turn'){ render(); _later(doAI, 900); }        // relancer l'IA
   else if(G.phase==='round_end'){ render(); showRoundPopup(); }      // reprendre au décompte
   else { render(); }                                                // phase draw / act
+}
+
+// Un appui = une partie : dernière config solo connue, sinon toi contre une IA
+function quickPlay(){
+  const go=()=>{
+    if(!LSP[0].isHuman||LSP.filter(p=>p.isHuman).length!==1){
+      LSP=[{name:CUR_USER?CUR_USER.pseudo:'Joueur 1',isHuman:true},{name:'IA',isHuman:false}];
+    }
+    startLocal();
+  };
+  if(hasSavedGame())askConfirm(crT('Nouvelle partie ?'),crT('Ta partie en cours sera remplacée.'),crT('Nouvelle partie'),crT('Annuler'),go);
+  else go();
 }
 
 function startLocal(){
   if(!LSP.some(p=>p.isHuman)){alert(crT('Il faut au moins un joueur humain !'));return;}
   loadFreeUndos();
+  try{localStorage.setItem('cr_local_cfg',JSON.stringify({p:LSP,sr:LS_START}));}catch(e){}
   const players=LSP.map((sp,i)=>({isHuman:sp.isHuman,name:_pName(sp)||`J${i+1}`,color:pc(i),avatar:i===0?_myAvatar:''}));
   show('game');startGame(players,LS_START);
 }
@@ -2297,6 +2554,7 @@ function tutoRenderStep(){
 
 // Rattrapage : halo agrandi après 4 s, flèche après 8 s.
 function _tutoArmRescue(step){
+  clearTimeout(TUTO._rescueT1); clearTimeout(TUTO._rescueT2);
   TUTO._rescueT1=setTimeout(()=>{ TUTO.big=true; tutoApplyOverlay(); }, 4000);
   TUTO._rescueT2=setTimeout(()=>{
     const t=_tutoResolve(step.target||(step.allow&&(Array.isArray(step.allow)?step.allow[0]:step.allow)));
@@ -2337,6 +2595,7 @@ function tutoQuit(){
   document.getElementById('tuto-arrow')?.remove();
   const mb=document.getElementById('msgb'); if(mb){mb.classList.remove('tuto-bubble','tuto-clickable');mb.onclick=null;}
   TUTO=null;
+  _gameEpoch++;_resetHandAnim();G=null;
   show('s-lobby');
 }
 
@@ -2389,7 +2648,7 @@ const TUTO_SCENARIOS = {
       {next:true, bubble:()=>crT("Atout aux 4. À chaque tour tu choisis : piocher au hasard, ou prendre la carte visible de la défausse.")},
       {await:'drawDiscard', target:{zone:'discard'}, allow:{zone:'discard'},
        bubble:()=>crT("Le 8 complète tes cartes de la même couleur en une suite. Prends-le sur la défausse.")},
-      {next:true, bubble:()=>crT("Astuce : maintiens une carte appuyée pour la déplacer et ranger ta suite côte à côte. Essaie, puis continue.")},
+      {next:true, allow:{zone:'hand'}, bubble:()=>crT("Astuce : maintiens une carte appuyée pour la déplacer et ranger ta suite côte à côte. Essaie, puis continue.")},
       {next:true, bubble:()=>crT("Quatre cartes qui se suivent, même couleur : une suite. « Abattre » s'allume.")},
       {await:'select', target:{card:()=>_tid(3,'♥')}, allow:{card:()=>_tid(3,'♥')},
        validate:(cid)=>{const c=G.players[0].hand.find(x=>x.id===cid);return c&&c.val===3&&c.suit===(TUTO.perm['♥']||'♥');},
@@ -2426,7 +2685,7 @@ const TUTO_SCENARIOS = {
       {next:true, bubble:()=>crT("Atout aux 6. Ta main cache deux groupes à la fois : une suite et une famille. On pioche pour compléter.")},
       {await:'drawDeck', target:{zone:'deck'}, allow:{zone:'deck'},
        bubble:()=>crT("Pioche.")},
-      {next:true, bubble:()=>crT("Astuce : maintiens une carte appuyée pour la déplacer et ranger ta main. Ça n'change rien au jeu, mais ça aide à voir tes groupes.")},
+      {next:true, allow:{zone:'hand'}, bubble:()=>crT("Astuce : maintiens une carte appuyée pour la déplacer et ranger ta main. Ça n'change rien au jeu, mais ça aide à voir tes groupes.")},
       {next:true, target:{button:crT('Abattre')},
        bubble:()=>crT("Une suite ET une famille : le jeu voit les deux, « Abattre » s'allume.")},
       {await:'select', target:{card:()=>_tid(3,'♣')}, allow:{card:()=>_tid(3,'♣')},
@@ -2520,7 +2779,8 @@ function maybeOfferTutorial(){
   try{ if(getGameHistory().length>0) return; }catch(e){}
   // petit délai pour laisser le lobby s'afficher
   setTimeout(()=>{
-    if(document.getElementById('tuto-offer'))return;
+    if(document.getElementById('tuto-offer')||document.body.dataset.scr!=='s-lobby')return;
+    if(document.getElementById('wn-modal').classList.contains('open'))return;
     const d=document.createElement('div'); d.id='tuto-offer';
     d.style.cssText='position:fixed;inset:0;z-index:750;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:1.5rem';
     d.innerHTML=`<div style="background:var(--card-bg,#0d3b1e);border:1px solid var(--gold);border-radius:16px;padding:1.4rem;max-width:340px;text-align:center">
@@ -2534,7 +2794,7 @@ function maybeOfferTutorial(){
 }
 
 function startGame(playersConfig,firstRound){
-  _clearSave();
+  _gameEpoch++;_clearSave();
   const _sr=firstRound||1;   // 1 = partie complète, 4 = partie rapide
   G={round:_sr,startRound:_sr,phase:'draw',deck:[],discard:[],players:[],cur:0,goingOut:-1,
      lastTurns:new Set(),selCard:null,meldGroups:[],sortBy:null,msg:'',msgType:'',
@@ -2554,7 +2814,10 @@ function startRound(){
   G.deck=deck;G.discard=[];G.goingOut=-1;G.lastTurns=new Set();
   G.selCard=null;G.meldGroups=[];G.sortBy=null;G.exposedMelds=null;G.exposedBy=null;G.jokerCanTake=-1;
   const hs=G.round+2,bv=getBV();
-  for(const p of G.players){p.hand=G.deck.splice(0,hs);p.hand.sort((a,b)=>isWild(a,bv)!==isWild(b,bv)?(isWild(a,bv)?1:-1):a.val-b.val||(SORD[a.suit]-SORD[b.suit]));p.roundScore=0;}
+  for(const p of G.players){p.hand=G.deck.splice(0,hs);p.hand=sortHand(p.hand,'val',bv);p.roundScore=0;}
+  // Le tri choisi par le joueur est conservé d'une manche (et d'une partie) à l'autre
+  if(_sortPref){G.sortBy=_sortPref;G.players.forEach((p,i)=>{if(p.isHuman&&(!NET.mode||i===0))p.hand=sortHand(p.hand,_sortPref,bv);});}
+  _resetHandAnim();
   G.discard.push(G.deck.splice(0,1)[0]);
   G.cur=(G.round-1)%G.players.length;
   const starter=G.players[G.cur];
@@ -2565,11 +2828,23 @@ function startRound(){
     }
     else if(numHumans()>1){showCover();}
     else{G.phase='draw';render();notifyMyTurn(starter.name,starter.color,crT('Piochez une carte'));}
-  }else{G.phase='ai_turn';render();broadcast();setTimeout(doAI,1200);}
+  }else{G.phase='ai_turn';render();broadcast();_later(doAI,aiMs(900));}
   _saveGame();
 }
 
 function deckDraw(){if(!G.deck.length){const last=G.discard.pop();G.deck=shuffle([...G.discard]);G.discard=[last];}return G.deck.pop()}
+
+// Temporisations liées à la partie en cours : annulées dès qu'on la quitte ou
+// qu'on en démarre une autre (sinon l'IA de l'ancienne partie jouait dans la nouvelle).
+let _gameEpoch=0;
+function _later(fn,ms){const e=_gameEpoch;setTimeout(()=>{if(e===_gameEpoch&&G)fn();},ms);}
+
+// Rythme de l'IA (réglable dans les paramètres)
+let _aiFast=false;try{_aiFast=localStorage.getItem('cr_ai_fast')==='1';}catch(e){}
+function aiMs(ms){return _aiFast?Math.round(ms*.4):ms;}
+
+// Réserve un Joker défaussé au joueur suivant
+function _reserveJoker(card){G.jokerCanTake=card.joker?(G.cur+1)%G.players.length:-1;}
 
 // ─ AI ─
 function doAI(){
@@ -2581,26 +2856,29 @@ function doAI(){
   }
   else{drawn=deckDraw();setMsg(`${p.name} ${crT('pioche…')}`,'');}
   p.hand.push(drawn);render();broadcast();
-  setTimeout(()=>{
-    const go=findGoOut(p.hand,bv);
-    if(go){
-      p.hand=p.hand.filter(c=>c.id!==go.discard.id);G.discard.push(go.discard);
-      G.goingOut=G.cur;G.lastTurns.add(G.cur);p.roundScore=0;
-      setMsg(`${p.name} ${crT('ABAT ! 🎉 Les autres ont un dernier tour.')}`,'success');
-      playGoOutSound();
-      render();broadcast();setTimeout(advance,1600);
-    }else{
-      const di=aiBD(p.hand,bv);const disc=p.hand.splice(di,1)[0];G.discard.push(disc);
-      if(disc.joker){G.jokerCanTake=(G.cur+1)%G.players.length;}else{G.jokerCanTake=-1;}
-      if(G.goingOut!==-1){const{score}=bestMelds(p.hand,bv);p.roundScore=score;G.lastTurns.add(G.cur);}
-      setMsg(`${p.name} ${crT('défausse')} ${disc.joker?crT('Joker'):dv(disc.val)+disc.suit}`,'');
-      render();broadcast();setTimeout(advance,1000);
-    }
-  },1000);
+  _later(_aiFinish,aiMs(700));
+}
+// Seconde moitié du tour de l'IA : abattre ou défausser
+function _aiFinish(){
+  const p=G.players[G.cur],bv=getBV();
+  const go=G.goingOut===-1?findGoOut(p.hand,bv):null;
+  if(go){
+    p.hand=p.hand.filter(c=>c.id!==go.discard.id);G.discard.push(go.discard);_reserveJoker(go.discard);
+    G.goingOut=G.cur;G.lastTurns.add(G.cur);p.roundScore=0;
+    G.exposedMelds=go.melds;G.exposedBy=G.cur;flashMelds(go.melds,bv);
+    setMsg(`${p.name} ${crT('ABAT ! 🎉 Les autres ont un dernier tour.')}`,'success');
+    playGoOutSound();
+    render();broadcast();_later(advance,1600);
+  }else{
+    const di=aiBD(p.hand,bv);const disc=p.hand.splice(di,1)[0];G.discard.push(disc);_reserveJoker(disc);
+    if(G.goingOut!==-1){const{score}=bestMelds(p.hand,bv);p.roundScore=score;G.lastTurns.add(G.cur);}
+    setMsg(`${p.name} ${crT('défausse')} ${disc.joker?crT('Joker'):dv(disc.val)+disc.suit}`,'');
+    render();broadcast();_later(advance,aiMs(700));
+  }
 }
 
 function advance(){
-  _stopTurnTimer();
+  _stopTurnTimer();window._grabCardId=null;
   // Si le joker était réservé et que le joueur l'a ignoré → le bloquer pour tous
   if(G.jokerCanTake>=0&&G.jokerCanTake===G.cur){G.jokerCanTake=-2;}
   if(G.goingOut!==-1){
@@ -2620,7 +2898,7 @@ function advance(){
     else{G.phase='draw';render();
       notifyMyTurn(p.name,p.color,G.goingOut!==-1?'⚡ '+crT('Dernier tour !'):crT('Piochez une carte'));
     }
-  }else{G.phase='ai_turn';render();broadcast();setTimeout(doAI,1000);}
+  }else{G.phase='ai_turn';render();broadcast();_later(doAI,aiMs(700));}
   _saveGame();
 }
 
@@ -2726,6 +3004,8 @@ function doRematch(){
 }
 
 function backToSetup(){
+  _gameEpoch++;_stopTurnTimer();_resetHandAnim();window._undoSnap=null;window._grabCardId=null;
+  document.getElementById('turn-alert').classList.remove('show');
   clearSession();
   _cleanupNet();
   NET.mode=null;G=null;GS=null;GSL={selCard:null,meldGroups:[],sortBy:null};
@@ -2742,13 +3022,22 @@ function setMsg(t,type){G.msg=t;G.msgType=type}
 // ═══════════════════════════════════════════
 function isMyHostTurn(){return G.players[G.cur].isHuman&&(NET.mode!=='host'||G.cur===0)}
 
-function onDeckClick(){if(G.phase==='draw'&&isMyHostTurn())humanDrawDeck()}
-function onDiscClick(){if(G.phase==='draw'&&isMyHostTurn())humanDrawDiscard()}
+function onDeckClick(){
+  if(NET.mode==='guest'){guestOnDeckClick();return;}
+  if(G&&G.phase==='draw'&&isMyHostTurn())humanDrawDeck();
+}
+// La défausse sert à piocher, puis à poser la carte sélectionnée.
+function onDiscClick(){
+  if(NET.mode==='guest'){guestOnDiscClick();return;}
+  if(!G||!isMyHostTurn())return;
+  if(G.phase==='draw')humanDrawDiscard();
+  else if(G.phase==='act'&&G.selCard!==null)humanDiscard();
+}
 
 function humanDrawDeck(){if(window.TUTO&&TUTO.active){if(!tutoOnAction('drawDeck'))return;}
   if(G.phase!=='draw')return;
   _snapBeforeDraw();
-  playDrawSound();
+  playDrawSound();_drawFrom='deck-pile';
   const card=deckDraw();G.players[G.cur].hand.push(card);
   G.phase='act';G.selCard=null;
   setMsg(`${crT('Tu pioches ')}${card.joker?crT('un Joker'):dv(card.val)+card.suit}${crT('. Sélectionne une carte à défausser.')}`,'');
@@ -2764,7 +3053,7 @@ function humanDrawDiscard(){if(window.TUTO&&TUTO.active){if(!tutoOnAction('drawD
     setMsg('Ce Joker est réservé au joueur suivant !','alert');render();return;
   }
   _snapBeforeDraw();
-  playDrawSound();
+  playDrawSound();_drawFrom='disc-pile';
   const card=G.discard.pop();G.players[G.cur].hand.push(card);
   G.jokerCanTake=-1; // joker pris, flag réinitialisé
   G.phase='act';G.selCard=null;
@@ -2777,7 +3066,7 @@ function humanSelCard(cid){if(window.TUTO&&TUTO.active){if(!tutoOnAction('select
 function humanToGrp(gIdx){const gIds=new Set(G.meldGroups.flat());if(G.selCard===null||gIds.has(G.selCard))return;if(gIdx===-1)G.meldGroups.push([G.selCard]);else G.meldGroups[gIdx].push(G.selCard);G.selCard=null;render()}
 function humanFrGrp(cid,gi){G.meldGroups[gi]=G.meldGroups[gi].filter(id=>id!==cid);if(!G.meldGroups[gi].length)G.meldGroups.splice(gi,1);render()}
 function humanDelGrp(gi){G.meldGroups.splice(gi,1);render()}
-function humanSort(by){G.sortBy=G.sortBy===by?null:by;applySort()}
+function humanSort(by){G.sortBy=G.sortBy===by?null:by;_saveSortPref(G.sortBy);applySort()}
 // ══ RÉORGANISATION MANUELLE DE LA MAIN (appui long puis dépose) ══
 // Un appui bref = sélection (comportement existant). Un appui maintenu (>400ms)
 // « saisit » la carte ; la déposer sur une autre l'insère à cette place.
@@ -2785,13 +3074,14 @@ function humanSort(by){G.sortBy=G.sortBy===by?null:by;applySort()}
 window._grabCardId = null;   // carte saisie par appui long
 let _lpTimer=null, _lpStartX=0, _lpStartY=0, _lpMoved=false;
 
+let _grabFresh=false; // doigt encore posé depuis la saisie
 function _attachLongPressReorder(el, cardId){
   // Démarrer le minuteur d'appui long
   const start=(x,y)=>{
     _lpMoved=false; _lpStartX=x; _lpStartY=y;
     _lpTimer=setTimeout(()=>{
       _lpTimer=null;
-      window._grabCardId=cardId;
+      window._grabCardId=cardId;_grabFresh=true;
       _renderGrabState();
       if(navigator.vibrate)navigator.vibrate(15);
     },400);
@@ -2800,21 +3090,38 @@ function _attachLongPressReorder(el, cardId){
 
   el.addEventListener('pointerdown',e=>{
     // si une carte est déjà saisie, un appui ici = dépose (géré au pointerup/click)
-    if(window._grabCardId!==null) return;
+    if(window._grabCardId!==null||!el._canGrab) return;
     start(e.clientX,e.clientY);
   });
   el.addEventListener('pointermove',e=>{
     if(_lpTimer){
       const dx=Math.abs(e.clientX-_lpStartX), dy=Math.abs(e.clientY-_lpStartY);
       if(dx>10||dy>10){_lpMoved=true;cancel();}   // c'est un scroll, pas un appui long
+    }else if(_grabFresh&&window._grabCardId===cardId){   // la carte suit le doigt
+      el.style.transition='none';
+      el.style.transform=`translate(${e.clientX-_lpStartX}px,${e.clientY-_lpStartY-8}px) scale(1.05)`;
     }
   });
-  el.addEventListener('pointerup',cancel);
-  el.addEventListener('pointercancel',cancel);
+  // Tant qu'une carte est tenue, le doigt déplace la carte, pas la page.
+  el.addEventListener('touchmove',e=>{if(_grabFresh&&e.cancelable)e.preventDefault();},{passive:false});
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  el.addEventListener('pointerup',e=>{
+    cancel();
+    if(!_grabFresh||window._grabCardId!==cardId)return;
+    setTimeout(()=>{_grabFresh=false;},60);   // le clic qui suit ce relâchement est ignoré
+    el.style.pointerEvents='none';
+    const under=document.elementFromPoint(e.clientX,e.clientY);
+    el.style.pointerEvents='';
+    const target=under&&under.closest&&under.closest('#hrows .card');
+    if(target&&target!==el)_dropReorder(+target.dataset.cardid);   // glissée sur une autre
+    else{el.style.transform='';el.style.transition='';}             // sinon : toucher la place voulue
+  });
+  el.addEventListener('pointercancel',()=>{cancel();_grabFresh=false;el.style.transform='';el.style.transition='';});
   el.addEventListener('pointerleave',cancel);
 
   // Quand une carte est saisie, cliquer sur une autre carte la dépose ICI.
   el.addEventListener('click',e=>{
+    if(_grabFresh){e.stopPropagation();e.preventDefault();return;}
     if(window._grabCardId!==null){
       e.stopPropagation(); e.preventDefault();
       _dropReorder(cardId);        // insérer la carte saisie AVANT cardId
@@ -2824,60 +3131,70 @@ function _attachLongPressReorder(el, cardId){
 
 function _renderGrabState(){
   // signaler visuellement la carte saisie + inviter à déposer
-  document.querySelectorAll('#hrows .card').forEach(el=>el.classList.remove('grabbed'));
-  if(window._grabCardId!==null){
-    const cards=[...document.querySelectorAll('#hrows .card')];
-    // on ne connaît pas l'index DOM->id ici ; on repère via render() plutôt.
-    setMsg(crT('Dépose la carte à l\'endroit voulu.'),'');
-  }
+  if(window._grabCardId!==null){window._msgBefore=[G.msg,G.msgType];setMsg(crT('Dépose la carte à l\'endroit voulu.'),'');}
   render();
 }
 
 function _dropReorder(targetId){
   const grabbed=window._grabCardId;
   window._grabCardId=null;
-  if(grabbed===null||grabbed===targetId){render();return;}
-  const p=G.players[G.cur];
+  if(window._msgBefore){setMsg(...window._msgBefore);window._msgBefore=null;}
+  const p=G.players[shownIdx()];
+  if(!p||grabbed===null||grabbed===targetId){render();return;}
   const from=p.hand.findIndex(c=>c.id===grabbed);
-  let to=p.hand.findIndex(c=>c.id===targetId);
+  const to=p.hand.findIndex(c=>c.id===targetId);
   if(from<0||to<0){render();return;}
   const [moved]=p.hand.splice(from,1);
-  to=p.hand.findIndex(c=>c.id===targetId);   // recalcul après splice
-  p.hand.splice(to,0,moved);                 // insérer AVANT la cible
-  G.sortBy=null;                             // l'ordre devient manuel
+  p.hand.splice(to,0,moved);                 // prend exactement la place de la cible
+  G.sortBy=null;_saveSortPref(null);         // l'ordre devient manuel
   render(); broadcast();
 }
 
+// ══ TRI ══
+// 'suit' = par couleur, 'val' = par valeur, 'meld' = groupes déjà formés d'abord.
+let _sortPref=null;try{_sortPref=localStorage.getItem('cr_sort')||null;}catch(e){}
+function _saveSortPref(by){_sortPref=by;try{by?localStorage.setItem('cr_sort',by):localStorage.removeItem('cr_sort');}catch(e){}}
+function sortHand(hand,by,bv){
+  const w=c=>isWild(c,bv)?1:0;
+  const byVal=(a,b)=>w(a)-w(b)||a.val-b.val||SORD[a.suit]-SORD[b.suit];
+  if(by==='suit')return[...hand].sort((a,b)=>w(a)-w(b)||SORD[a.suit]-SORD[b.suit]||a.val-b.val);
+  if(by==='val')return[...hand].sort(byVal);
+  if(by==='meld'){
+    const melds=bestMelds(hand,bv).melds,used=new Set(melds.flat().map(c=>c.id));
+    return[...melds.flat(),...hand.filter(c=>!used.has(c.id)).sort(byVal)];
+  }
+  return hand;
+}
 function applySort(){
-  const bv=getBV(),p=G.players[G.cur];
-  const gIds=new Set(G.meldGroups.flat());
-  const inH=p.hand.filter(c=>!gIds.has(c.id));const inG=p.hand.filter(c=>gIds.has(c.id));
-  if(G.sortBy==='suit')inH.sort((a,b)=>isWild(a,bv)!==isWild(b,bv)?(isWild(a,bv)?1:-1):(SORD[a.suit]-SORD[b.suit])||a.val-b.val);
-  else if(G.sortBy==='val')inH.sort((a,b)=>isWild(a,bv)!==isWild(b,bv)?(isWild(a,bv)?1:-1):a.val-b.val||(SORD[a.suit]-SORD[b.suit]));
-  p.hand=[...inH,...inG];render();broadcast();
+  const p=G.players[shownIdx()];if(!p)return;
+  p.hand=sortHand(p.hand,G.sortBy,getBV());render();broadcast();
 }
 function humanDiscard(){if(window.TUTO&&TUTO.active){if(!tutoOnAction('discard',G.selCard))return;}
+  if(G.phase!=='act')return;
   const gIds=new Set(G.meldGroups.flat());
   if(G.selCard===null){setMsg('Sélectionne d\'abord une carte à défausser.','alert');render();return}
   if(gIds.has(G.selCard)){setMsg('Remets la carte en main avant de la défausser.','alert');render();return}
   const p=G.players[G.cur],bv=getBV();
   const card=p.hand.find(c=>c.id===G.selCard);if(!card)return;
-  window._undoSnap=null;
+  window._undoSnap=null;_markDiscardFrom(card.id);
   p.hand=p.hand.filter(c=>c.id!==G.selCard);
   G.meldGroups=G.meldGroups.map(g=>g.filter(id=>id!==G.selCard)).filter(g=>g.length>0);
   G.discard.push(card);
   // Règle du Joker : réserver la prise au joueur suivant
-  if(card.joker){G.jokerCanTake=(G.cur+1)%G.players.length;}
-  else{G.jokerCanTake=-1;}
+  _reserveJoker(card);
   if(G.goingOut!==-1){const{score}=bestMelds(p.hand,bv);p.roundScore=score;setMsg(`${crT('Défausse')} ${card.joker?crT('Joker'):dv(card.val)+card.suit}. ${crT('Pénalité:')} ${score} pts.`,'');G.lastTurns.add(G.cur);}
   else setMsg(`${crT('Tu défausses ')}${card.joker?crT('Joker'):dv(card.val)+card.suit}.`,'');
-  G.selCard=null;G.meldGroups=[];render();
-  playDiscardSound();_stopTurnTimer();
+  G.selCard=null;G.meldGroups=[];
+  G.phase='wait';                        // tour joué : plus aucune action possible (double appui)
+  render();playDiscardSound();_stopTurnTimer();
   if(window.TUTO&&TUTO.active)return;   // en tuto, pas d'avance automatique du tour
-  broadcast();setTimeout(advance,600);
+  broadcast();_later(advance,400);
 }
 function humanGoOut(){if(window.TUTO&&TUTO.active){if(!tutoOnAction('goout'))return;}
+  if(G.phase!=='act')return;
   const gIds=new Set(G.meldGroups.flat());
+  // Aucune carte choisie : on prend la meilleure défausse qui permet d'abattre
+  if(G.selCard===null){const go=bestGoOut(G.players[G.cur].hand,getBV());if(go)G.selCard=go.discard.id;}
   if(G.selCard===null){setMsg('Sélectionne la carte à défausser.','alert');render();return}
   if(gIds.has(G.selCard)){setMsg('La carte à défausser doit être en main.','alert');render();return}
   const p=G.players[G.cur],bv=getBV();
@@ -2888,7 +3205,8 @@ function humanGoOut(){if(window.TUTO&&TUTO.active){if(!tutoOnAction('goout'))ret
   let fm;
   if(av&&rest.filter(c=>!gIds.has(c.id)).length===0){fm=gc;}
   else{fm=partMelds(rest,bv);if(!fm){setMsg('Impossible d\'abattre ! Les cartes restantes ne forment pas des combinaisons.','alert');render();return;}}
-  p.hand=[];G.discard.push(disc);G.goingOut=G.cur;G.lastTurns.add(G.cur);p.roundScore=0;
+  window._undoSnap=null;_markDiscardFrom(disc.id);
+  p.hand=[];G.discard.push(disc);_reserveJoker(disc);if(G.goingOut===-1)G.goingOut=G.cur;G.lastTurns.add(G.cur);p.roundScore=0;G.phase='wait';
   G.selCard=null;G.meldGroups=[];G.exposedMelds=fm;G.exposedBy=G.cur;flashMelds(fm,bv);
   setMsg(`${p.name} ${crT('ABAT ! 🎉 Les autres ont un dernier tour.')}`,'success');
   playGoOutSound();_stopTurnTimer();
@@ -2897,10 +3215,13 @@ function humanGoOut(){if(window.TUTO&&TUTO.active){if(!tutoOnAction('goout'))ret
   // pilote la transition (étape 'done' -> manche suivante). Sinon startRound()
   // redistribuerait une main aléatoire par-dessus le scénario.
   if(window.TUTO&&TUTO.active)return;
-  broadcast();setTimeout(()=>{advance();setTimeout(broadcast,300);},800);
+  broadcast();_later(()=>{advance();setTimeout(broadcast,300);},1200);
 }
 function checkGoOut(){
-  if(G.selCard===null||G.phase!=='act')return false;
+  if(G.phase!=='act')return false;
+  // Sans sélection, « Abattre » s'allume dès que c'est possible. Le tutoriel, lui,
+  // fait choisir la carte à la main.
+  if(G.selCard===null)return !(window.TUTO&&TUTO.active)&&bestGoOut(G.players[G.cur].hand,getBV())!==null;
   const gIds=new Set(G.meldGroups.flat());if(gIds.has(G.selCard))return false;
   const p=G.players[G.cur],bv=getBV();
   const gc=G.meldGroups.map(ids=>ids.map(id=>p.hand.find(c=>c.id===id)).filter(Boolean));
@@ -2908,6 +3229,18 @@ function checkGoOut(){
   const rest=p.hand.filter(c=>c.id!==G.selCard);
   if(av&&rest.filter(c=>!gIds.has(c.id)).length===0)return true;
   return partMelds(rest,bv)!==null;
+}
+
+// Un invité a quitté : l'IA termine la partie à sa place.
+function _guestLeft(idx){
+  const p=G&&G.players[idx];if(!p||!p.isHuman)return;
+  p.isHuman=false;
+  _showToast(p.name+' '+crT("a quitté la partie : l'IA prend sa place."),4000);
+  if(G.cur===idx&&(G.phase==='draw'||G.phase==='act')){
+    const next=G.phase==='draw'?doAI:_aiFinish;
+    G.phase='ai_turn';_later(next,500);
+  }
+  render();broadcast();
 }
 
 // Apply action from guest (host side)
@@ -2925,7 +3258,7 @@ function applyAction(msg,guestIdx){
     G.emojis[guestIdx]={emoji:msg.emoji,ts:Date.now()};
     render();broadcast();
     // Auto-effacer
-    setTimeout(()=>{if(G.emojis)delete G.emojis[guestIdx];render();broadcast();},EMOJI_DURATION+200);
+    _later(()=>{if(G.emojis)delete G.emojis[guestIdx];render();broadcast();},EMOJI_DURATION+200);
     return;
   }
   if(msg.action==='drawDeck'){
@@ -2941,14 +3274,16 @@ function applyAction(msg,guestIdx){
     const card=G.discard.pop();p.hand.push(card);G.jokerCanTake=-1;G.phase='act';G.selCard=null;
     setMsg(`${p.name} ${crT('prend la défausse.')}`,'');render();broadcast();
   }else if(msg.action==='discard'){
+    if(G.phase!=='act')return;
     const card=p.hand.find(c=>String(c.id)===String(msg.cardId));if(!card)return;
     msg.cardId=card.id;
     p.hand=p.hand.filter(c=>c.id!==msg.cardId);G.discard.push(card);
-    if(card.joker){G.jokerCanTake=(G.cur+1)%G.players.length;}else{G.jokerCanTake=-1;}
+    _reserveJoker(card);G.phase='wait';
     if(G.goingOut!==-1){const{score}=bestMelds(p.hand,bv);p.roundScore=score;G.lastTurns.add(G.cur);}
     setMsg(`${p.name} ${crT('défausse')} ${card.joker?crT('Joker'):dv(card.val)+card.suit}.`,'');
-    render();broadcast();setTimeout(advance,600);
+    render();broadcast();_later(advance,400);
   }else if(msg.action==='goOut'){
+    if(G.phase!=='act')return;
     const disc=p.hand.find(c=>String(c.id)===String(msg.discardId));if(!disc)return;
     const rest=p.hand.filter(c=>c.id!==msg.discardId);
     const mgs=msg.meldGroups||[];
@@ -2957,9 +3292,9 @@ function applyAction(msg,guestIdx){
     let fm;
     if(av&&rest.filter(c=>!new Set(mgs.flat()).has(c.id)).length===0){fm=gc;}
     else{fm=partMelds(rest,bv);if(!fm){fbSet('cinqrois_rooms/'+NET.roomCode+'/state/'+guestIdx,{t:'error',msg:'Impossible d\'abattre ! Vérifiez vos combinaisons.'});return;}}
-    p.hand=[];G.discard.push(disc);G.goingOut=G.cur;G.lastTurns.add(G.cur);p.roundScore=0;
+    p.hand=[];G.discard.push(disc);_reserveJoker(disc);if(G.goingOut===-1)G.goingOut=G.cur;G.lastTurns.add(G.cur);p.roundScore=0;G.phase='wait';
     G.exposedMelds=fm;G.exposedBy=G.cur;flashMelds(fm,bv);setMsg(`${p.name} ${crT('ABAT ! 🎉 Les autres ont un dernier tour.')}`,'success');
-    render();broadcast();setTimeout(()=>{advance();setTimeout(broadcast,300);},800);
+    render();broadcast();_later(()=>{advance();setTimeout(broadcast,300);},1200);
   }
 }
 
@@ -2993,15 +3328,22 @@ function revealHand(){
 
 function isGuestTurn(){return GS&&GS.cur===GS.myIdx&&GS.phase!=='round_end'&&!GS.gameOver}
 
-function guestOnDeckClick(){if(GS&&GS.phase==='draw'&&isGuestTurn())gsend({action:'drawDeck'})}
-function guestOnDiscClick(){
+function guestOnDeckClick(){
   if(!GS||GS.phase!=='draw'||!isGuestTurn())return;
+  gsend({action:'drawDeck'});playDrawSound();_drawFrom='deck-pile';
+  _guestOptimistic();
+}
+function guestOnDiscClick(){
+  if(!GS||!isGuestTurn())return;
+  if(GS.phase==='act'){guestDiscard();return;}
+  if(GS.phase!=='draw'||!GS.discardTop)return;
   const top=GS.discardTop;
-  if(top&&top.joker&&GS.jokerCanTake!==-1&&GS.jokerCanTake!==GS.myIdx){
+  if(top.joker&&GS.jokerCanTake!==-1&&GS.jokerCanTake!==GS.myIdx){
     document.getElementById('msgb').textContent='Ce Joker est réservé au joueur suivant !';
     document.getElementById('msgb').className='msgb alert';return;
   }
-  gsend({action:'drawDiscard'});
+  gsend({action:'drawDiscard'});playDrawSound();_drawFrom='disc-pile';
+  _guestOptimistic();
 }
 function guestSelCard(cid){if(!isGuestTurn()||GS.phase!=='act')return;GSL.selCard=GSL.selCard===cid?null:cid;renderGuest()}
 function guestToGrp(gi){
@@ -3011,27 +3353,28 @@ function guestToGrp(gi){
 }
 function guestFrGrp(cid,gi){GSL.meldGroups[gi]=GSL.meldGroups[gi].filter(id=>id!==cid);if(!GSL.meldGroups[gi].length)GSL.meldGroups.splice(gi,1);renderGuest()}
 function guestDelGrp(gi){GSL.meldGroups.splice(gi,1);renderGuest()}
-function guestSort(by){GSL.sortBy=GSL.sortBy===by?null:by;guestApplySort()}
+function guestSort(by){GSL.sortBy=GSL.sortBy===by?null:by;_saveSortPref(GSL.sortBy);guestApplySort()}
 function guestApplySort(){
-  if(!GS||!GS.myHand)return;const bv=GS.bv;
-  const gIds=new Set(GSL.meldGroups.flat());
-  const inH=GS.myHand.filter(c=>!gIds.has(c.id));const inG=GS.myHand.filter(c=>gIds.has(c.id));
-  if(GSL.sortBy==='suit')inH.sort((a,b)=>isWild(a,bv)!==isWild(b,bv)?(isWild(a,bv)?1:-1):(SORD[a.suit]-SORD[b.suit])||a.val-b.val);
-  else if(GSL.sortBy==='val')inH.sort((a,b)=>isWild(a,bv)!==isWild(b,bv)?(isWild(a,bv)?1:-1):a.val-b.val||(SORD[a.suit]-SORD[b.suit]));
-  GS.myHand=[...inH,...inG];renderGuest();
+  if(!GS||!GS.myHand)return;
+  GS.myHand=sortHand(GS.myHand,GSL.sortBy,GS.bv);renderGuest();
 }
 function guestDiscard(){
-  if(GSL.selCard===null)return;
-  const gIds=new Set(GSL.meldGroups.flat());
-  if(gIds.has(GSL.selCard)){document.getElementById('msgb').textContent='Remets la carte en main avant de la défausser.';document.getElementById('msgb').className='msgb alert';return}
-  gsend({action:'discard',cardId:GSL.selCard});GSL.selCard=null;GSL.meldGroups=[];
+  if(GSL.selCard===null||!GS||GS.phase!=='act')return;
+  const card=GS.myHand.find(c=>c.id===GSL.selCard);if(!card)return;
+  gsend({action:'discard',cardId:card.id});playDiscardSound();_stopTurnTimer();_markDiscardFrom(card.id);
+  GSL.selCard=null;GSL.meldGroups=[];
+  _guestOptimistic(()=>{GS.myHand=GS.myHand.filter(c=>c.id!==card.id);GS.discardTop=card;});
 }
 function guestGoOut(){
+  if(!GS||GS.phase!=='act')return;
+  if(GSL.selCard===null){const go=bestGoOut(GS.myHand,GS.bv);if(go)GSL.selCard=go.discard.id;}
   if(GSL.selCard===null)return;
-  gsend({action:'goOut',discardId:GSL.selCard,meldGroups:GSL.meldGroups});
+  gsend({action:'goOut',discardId:GSL.selCard,meldGroups:GSL.meldGroups});_stopTurnTimer();playGoOutSound();
+  GSL.selCard=null;_guestOptimistic();
 }
 function guestCheckGoOut(){
-  if(!GS||GSL.selCard===null||GS.phase!=='act'||!isGuestTurn())return false;
+  if(!GS||GS.phase!=='act'||!isGuestTurn())return false;
+  if(GSL.selCard===null)return bestGoOut(GS.myHand,GS.bv)!==null;
   const bv=GS.bv;const gIds=new Set(GSL.meldGroups.flat());if(gIds.has(GSL.selCard))return false;
   const hand=GS.myHand;const gc=GSL.meldGroups.map(ids=>ids.map(id=>hand.find(c=>c.id===id)).filter(Boolean));
   const av=gc.length>0&&gc.every(g=>vMeld(g,bv));
@@ -3065,7 +3408,97 @@ function mkBack(small){const el=document.createElement('div');el.className='card
 function flashMelds(melds,bv){
   const mzEl=document.getElementById('mz');mzEl.style.display='flex';
   const mgEl=document.getElementById('mzgroups');mgEl.innerHTML='';document.getElementById('mztools').innerHTML='';
-  melds.forEach(meld=>{const row=document.createElement('div');row.className='mgr valid';const b=document.createElement('div');b.className='mgbdg valid';b.textContent=vRun(meld,bv)?'Suite':'Famille';row.appendChild(b);meld.forEach(c=>row.appendChild(mkCEl(c,bv,false)));mgEl.appendChild(row)});
+  melds.forEach(meld=>{const row=document.createElement('div');row.className='mgr valid';const b=document.createElement('div');b.className='mgbdg valid';b.textContent=vRun(meld,bv)?'Suite':'Famille';row.appendChild(b);meld.forEach(c=>row.appendChild(mkCEl(c,bv,true)));mgEl.appendChild(row)});
+}
+
+// ═══════════════════════════════════════════
+// MAIN DU JOUEUR (commun hôte / local / invité)
+// ═══════════════════════════════════════════
+const MELD_COLORS=['#43a047','#1e88e5','#fb8c00','#8e24aa','#00acc1'];
+let _drawFrom=null;       // pile d'où vient la prochaine carte piochée
+let _discFrom=null;       // position d'où part la carte défaussée
+let _handSig='';          // signature des cartes affichées
+let _lastDisc={key:'',n:0};
+const _reduceMotion=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function _resetHandAnim(){
+  _handSig='';_drawFrom=null;_discFrom=null;_lastDisc={key:'',n:0};
+  const hr=document.getElementById('hrows');if(hr)hr.innerHTML='';
+}
+// Fait glisser `el` depuis le rectangle `from` jusqu'à sa vraie place
+function _slide(el,from,ms,delay){
+  if(_reduceMotion||!from||!from.width||!el.animate)return;
+  const to=el.getBoundingClientRect();if(!to.width)return;
+  const dx=from.left+from.width/2-to.left-to.width/2,dy=from.top+from.height/2-to.top-to.height/2;
+  if(Math.abs(dx)<1&&Math.abs(dy)<1)return;
+  el.animate([{transform:`translate(${dx}px,${dy}px) scale(${from.width/to.width})`},{transform:'none'}],
+    {duration:ms||220,delay:delay||0,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'});
+}
+function _markDiscardFrom(cardId){
+  const el=document.querySelector(`#hrows .card[data-cardid="${cardId}"]`);
+  _discFrom=el?el.getBoundingClientRect():null;
+}
+// n = taille de la défausse (-1 si inconnue) : on n'anime que l'arrivée d'une carte
+function _animDiscard(el,card,n){
+  const key=card.id+card.suit+card.val,prev=_lastDisc;_lastDisc={key,n};
+  if(prev.key===key)return;
+  const from=_discFrom;_discFrom=null;
+  if(from)_slide(el,from,240);
+  else if(prev.key&&n>prev.n)_slide(el,document.querySelector('#scores .sc.active')?.getBoundingClientRect(),260);
+}
+
+function buildSortTools(box,cur,fn){
+  [['meld','✨ '+crT('Groupes')],['suit','♥★'],['val','3→'+dv(13)]].forEach(([by,lbl])=>{
+    const b=document.createElement('button');b.className='bsm'+(cur===by?' gold':'');
+    b.textContent=lbl;b.onclick=()=>fn(by);box.appendChild(b);
+  });
+}
+// Petit texte à droite des boutons : nombre de cartes, ou points encore isolés en tri « Groupes »
+function handStatus(cards,bv,sortBy){
+  return sortBy==='meld'?`${crT('Reste :')} ${bestMelds(cards,bv).score} ${crT('pts')}`:cards.length+' '+crT('cartes');
+}
+
+function renderHand(cards,o){
+  const hr=document.getElementById('hrows');
+  // 3 rangées maximum, de 4 à 6 cartes par rangée ; +1 pour anticiper la carte
+  // piochée et éviter un saut de disposition au moment de la pioche.
+  const full=o.inAct?cards.length:cards.length+1;
+  const cols=Math.min(6,Math.max(4,Math.ceil(full/3)));
+  const sig=cols+'|'+o.bv+'|'+dv(12)+JSON.stringify(_customColors)+'|'+cards.map(c=>c.id+c.suit+c.val).join();
+  if(sig!==_handSig){
+    const before=new Map();
+    hr.querySelectorAll('.card').forEach(el=>before.set(+el.dataset.cardid,el.getBoundingClientRect()));
+    const dealing=!before.size;
+    hr.innerHTML='';
+    for(let i=0;i<cards.length;i+=cols){
+      const line=document.createElement('div');line.className='hline';
+      cards.slice(i,i+cols).forEach(c=>{
+        const el=mkCEl(c,o.bv,false);el._base=el.className;
+        _attachLongPressReorder(el,c.id);line.appendChild(el);
+      });
+      // Dernière rangée incomplète : même taille de carte que les autres
+      hr.appendChild(line);
+    }
+    const src=document.getElementById(_drawFrom||'deck-pile')?.firstElementChild?.getBoundingClientRect();
+    [...hr.querySelectorAll('.card')].forEach((el,i)=>{
+      const old=before.get(+el.dataset.cardid);
+      if(old)_slide(el,old,200);
+      else _slide(el,src,dealing?260:300,dealing?i*25:0);
+    });
+    _handSig=sig;_drawFrom=null;
+  }
+  // Mise à jour sur place : la sélection s'anime sans reconstruire la main
+  const color=new Map();
+  if(o.meld)bestMelds(cards,o.bv).melds.forEach((m,k)=>m.forEach(c=>color.set(c.id,MELD_COLORS[k%MELD_COLORS.length])));
+  hr.style.setProperty('--cols',cols);hr.style.setProperty('--rows',Math.max(1,Math.ceil(full/cols)));
+  hr.querySelectorAll('.card').forEach(el=>{
+    const id=+el.dataset.cardid,sel=o.selId===id,mg=color.get(id);
+    el.className=el._base+(o.cls?' '+o.cls:'')+(sel?' sel':'')+(sel&&o.goOk?' cango':'')+(mg?' mg':'')+(window._grabCardId===id?' grabbed':'');
+    if(mg)el.style.setProperty('--mg',mg);
+    el.onclick=o.inAct?()=>o.onPick(id):null;
+    el._canGrab=o.canGrab;
+    if(window._grabCardId!==id){el.style.transform='';el.style.transition='';}
+  });
 }
 
 // ═══════════════════════════════════════════
@@ -3101,11 +3534,7 @@ function render(){
   if(NET.mode==='guest'){renderGuest();return}
   if(!G)return;
   const bv=getBV();
-  // Determine "my player": host=player0; local=current IF human, else null (AI turn)
-  let myP,myIdx;
-  if(NET.mode==='host'){myP=G.players[0];myIdx=0;}
-  else if(G.players[G.cur].isHuman){myP=G.players[G.cur];myIdx=G.cur;}
-  else{myP=null;myIdx=-1;}
+  const myIdx=shownIdx(),myP=myIdx>=0?G.players[myIdx]:null;
   const isMyTurn=myP!==null&&G.cur===myIdx&&G.phase!=='cover';
   const inAct=G.phase==='act'&&isMyTurn;
   const gIds=new Set(G.meldGroups.flat());
@@ -3117,9 +3546,8 @@ function render(){
   G.players.forEach((p,i)=>{
     const ch=document.createElement('div');ch.className='sc'+(i===G.cur?' active':'')+(i===G.goingOut?' gout':'');
     ch.style.borderColor=i===G.cur?p.color:'';
-    const roundInfo=G.phase==='act'&&i===G.cur?`<div class="sc-rd" style="color:${p.color}66">ce tour</div>`
-      :(p.roundScore>0?`<div class="sc-rd" style="color:#ef9a9a66">+${p.roundScore}</div>`:'');
-    const eChip=G.emojis&&G.emojis[i]&&Date.now()-G.emojis[i].ts<EMOJI_DURATION?`<div style="font-size:.9rem;line-height:1;animation:emoji-pop .3s ease">${G.emojis[i].emoji}</div>`:'';
+    const roundInfo=p.roundScore>0?`<div class="sc-rd" style="color:#ef9a9a">+${p.roundScore}</div>`:'';
+    const eChip=G.emojis&&G.emojis[i]&&Date.now()-G.emojis[i].ts<EMOJI_DURATION?`<div class="sc-emoji">${G.emojis[i].emoji}</div>`:'';
     const avChip=p.avatar?`<div style="font-size:.75rem;line-height:1">${p.avatar}</div>`:'';
     ch.innerHTML=`<div class="sc-nm" style="color:${p.color}aa">${p.name}</div>${avChip}<div class="sc-pt">${p.totalScore}</div>${roundInfo}${eChip}`;
     sc.appendChild(ch);
@@ -3127,7 +3555,7 @@ function render(){
 
   // Opponents (all except my player; during AI turn in local, skip host player 0)
   const oa=document.getElementById('opp-area');oa.innerHTML='';
-  const skipIdx=NET.mode==='host'?0:(myIdx>=0?myIdx:0); // always hide host/current-human
+  const skipIdx=myIdx>=0?myIdx:0;
   G.players.forEach((p,i)=>{
     if(i===skipIdx)return;
     const wrap=document.createElement('div');wrap.className='opp';
@@ -3158,15 +3586,16 @@ function render(){
   // Discard
   const disp=document.getElementById('disc-pile');disp.innerHTML='';
   if(G.discard.length){
-    const top=G.discard[G.discard.length-1];const tc=mkCEl(top,bv,false);
+    const top=G.discard[G.discard.length-1];const tc=mkCEl(top,bv,false);tc.classList.add('nohov');
     const jokerBlocked=top.joker&&G.jokerCanTake!==-1&&G.jokerCanTake!==G.cur;
-    if(G.phase==='draw'&&isMyTurn&&!jokerBlocked){tc.style.cursor='pointer';tc.onclick=onDiscClick;}
+    if(G.phase==='draw'&&isMyTurn&&!jokerBlocked){tc.style.cursor='pointer';tc.classList.add('pulse');}
     else tc.style.cursor='default';
     if(jokerBlocked){tc.title='Joker réservé au joueur suivant';tc.style.opacity='.45';}
-    disp.appendChild(tc);
+    disp.appendChild(tc);_animDiscard(tc,top,G.discard.length);
     if(jokerBlocked){const lbl=document.createElement('div');lbl.style.cssText='font-size:.55rem;color:#ef9a9a;text-align:center;margin-top:2px';lbl.textContent='🔒 Réservé';disp.appendChild(lbl);}
   }
   else disp.innerHTML='<div class="eslot">Vide</div>';
+  disp.classList.toggle('drop',inAct&&G.selCard!==null);
 
   // Message
   const mb=document.getElementById('msgb');mb.textContent=G.msg;mb.className='msgb'+(G.msgType?' '+G.msgType:'');
@@ -3178,62 +3607,30 @@ function render(){
   if(G.goingOut===-1)mzEl.style.display='none';
 
   // Hand label
+  const goOk=inAct&&checkGoOut();
   const hl=document.getElementById('hlbl');
   const curColor=myP?myP.color:'rgba(255,255,255,.3)';
   if(G.phase==='cover')hl.textContent='Main cachée';
   else if(!myP)hl.textContent='';
-  else if(isMyTurn&&G.phase==='draw')hl.textContent=`${crT('Main de')} ${myP.name}`;
-  else if(inAct)hl.textContent=G.selCard?crT('Sélectionnée — défausse ou abats'):crT('Sélectionne la carte à défausser');
+  else if(NET.mode!=='host'&&(!isMyTurn||G.phase==='draw'))hl.textContent=`${crT('Main de')} ${myP.name}`;
+  else if(inAct)hl.textContent=goOk?'✓ '+crT('Peut abattre !'):handStatus(myP.hand,bv,G.sortBy);
   else if(NET.mode==='host')hl.textContent=`Ta main — ${myP.name}`;
   else hl.textContent=myP.name;
-  hl.style.color=curColor+'88';
+  hl.style.color=curColor+(myP?'cc':'');
 
   // Sort buttons
   const ht=document.getElementById('htools');ht.innerHTML='';
-  if(inAct){[['suit',crT('Tri')+' ♥★'],['val',crT('Tri')+' 3→'+dv(13)]].forEach(([by,lbl])=>{const b=document.createElement('button');b.className='bsm'+(G.sortBy===by?' gold':'');b.textContent=lbl;b.onclick=()=>humanSort(by);ht.appendChild(b)})}
+  // Ranger sa main est possible à tout moment, même pendant le tour des autres
+  const canArrange=!!myP&&G.phase!=='cover'&&myP.hand.length>1&&!(window.TUTO&&TUTO.active&&!inAct);
+  if(canArrange)buildSortTools(ht,G.sortBy,humanSort);
 
   // Hand rows (always shows MY player's hand)
-  const hr=document.getElementById('hrows');hr.innerHTML='';
-  const handCards=(G.phase==='cover'||!myP)?[]:myP.hand.filter(c=>!gIds.has(c.id));
-  const goOk=inAct&&checkGoOut();
-  if(!myP){
-    // AI turn — hide hand zone entirely
-    document.querySelector('.hand-wrap').style.display='none';
-  }else{
-    document.querySelector('.hand-wrap').style.display='flex';
-  }
-  if(G.phase==='cover'){const h=document.createElement('div');h.style.cssText='color:rgba(255,255,255,.18);font-size:.8rem;font-style:italic;padding:.5rem;text-align:center;min-height:60px;display:flex;align-items:center;justify-content:center';h.textContent='🔒 Main cachée';hr.appendChild(h);}
-  else{
-    // Show hand (active or dimmed)
-    const _nCards=Math.max(handCards.length,1);
-    // +1 pour anticiper la carte piochée (évite un saut de disposition au tour).
-    const _forLayout=_nCards+1;
-    // 3 rangées maximum : COLS = ceil(cartes / 3). Minimum 4 par rangée pour que
-    // les petites mains ne s'étalent pas en cartes géantes ; maximum 6 (comme avant)
-    // pour ne pas tasser au-delà de la manche haute.
-    const COLS=Math.min(6,Math.max(4,Math.ceil(_forLayout/3)));
-    for(let r=0;r*COLS<Math.max(handCards.length,1);r++){
-      const line=document.createElement('div');line.className='hline';
-      const chunk=handCards.slice(r*COLS,(r+1)*COLS);
-      if(!chunk.length){if(inAct){const h=document.createElement('div');h.style.cssText='color:rgba(255,255,255,.22);font-size:.75rem;font-style:italic;padding:.4rem';h.textContent='Toutes tes cartes sont dans des plis';line.appendChild(h)}}
-      else chunk.forEach(c=>{
-        const s=G.selCard===c.id;
-        const fn=inAct?()=>humanSelCard(c.id):null;
-        const cel=mkCEl(c,bv,false,fn,s,!isMyTurn&&NET.mode==='host'?'dim nohov':null);
-        if(inAct)_attachLongPressReorder(cel,c.id);
-        if(window._grabCardId===c.id)cel.classList.add('grabbed');
-        if(s&&goOk)cel.classList.add('cango');
-        if(inAct)cel.style.boxShadow=`2px 3px 10px var(--sh),inset 0 0 0 1px ${curColor}22`;
-        line.appendChild(cel);
-      });
-      hr.appendChild(line);if(!chunk.length)break;
-    }
-    // If network host and not my turn, show waiting message
-    if(NET.mode==='host'&&G.cur!==0&&G.players[G.cur].isHuman&&G.phase==='draw'){
-      const w=document.createElement('div');w.style.cssText='color:rgba(255,255,255,.35);font-size:.78rem;font-style:italic;text-align:center;padding:.3rem';
-      w.textContent=`En attente de ${G.players[G.cur].name}…`;hr.appendChild(w);
-    }
-  }
+  const hr=document.getElementById('hrows');
+  const handCards=(G.phase==='cover'||!myP)?[]:myP.hand;
+  document.querySelector('.hand-wrap').style.display=myP?'flex':'none';
+  if(G.phase==='cover'){_resetHandAnim();hr.innerHTML='<div style="color:rgba(255,255,255,.3);font-size:.8rem;font-style:italic;padding:.5rem;min-height:60px;display:flex;align-items:center;justify-content:center">🔒 Main cachée</div>';}
+  else renderHand(handCards,{bv,selId:G.selCard,goOk,inAct,onPick:humanSelCard,
+    cls:isMyTurn?'':'idle nohov',meld:G.sortBy==='meld',canGrab:canArrange});
 
   // Action bar
   const ab=document.getElementById('abar');ab.innerHTML='';
@@ -3250,18 +3647,17 @@ function render(){
     const db=document.createElement('button');db.className='btn bred';db.textContent='Défausser';db.disabled=G.selCard===null||selInG;db.onclick=humanDiscard;ab.appendChild(db);
     const gb=document.createElement('button');gb.className='btn bgreen';gb.textContent='Abattre 👑';gb.disabled=!goOk;gb.onclick=humanGoOut;ab.appendChild(gb);
     // ── Bouton Annuler (solo IA uniquement) ──
-    if(!NET.mode && window._undoSnap){
+    if(!NET.mode && window._undoSnap && !(window.TUTO&&TUTO.active)){
       const free=window.CR_FREE_UNDOS;
       const ub=document.createElement('button');
       ub.className='btn';
       ub.style.cssText='background:rgba(255,255,255,.08);border:1px solid var(--gold);color:var(--gold);padding:.52rem .9rem';
-      ub.textContent = (free>0) ? `↩️ ${crT('Annuler')} (${free})` : '↩️ '+crT('Annuler')+' 📺';
+      ub.textContent = (free>0) ? `↩️ ${free}` : '↩️ 📺';
+      ub.setAttribute('aria-label',crT('Annuler'));
       ub.title = (free>0) ? `${free} annulation(s) gratuite(s)` : 'Regarder une pub pour annuler';
       ub.onclick = onUndoClick;
       ab.appendChild(ub);
     }
-    const h=document.createElement('span');h.style.cssText='color:rgba(255,255,255,.25);font-size:.7rem;font-style:italic;align-self:center';
-    h.textContent=goOk?'✓ '+crT('Peut abattre !'):G.selCard?(selInG?crT('Dans un pli'):handCards.length+' '+crT('en main')):handCards.length+' '+crT('cartes');ab.appendChild(h);
   }else if(NET.mode==='host'&&G.cur!==0&&G.players[G.cur].isHuman){
     const h=document.createElement('span');h.style.cssText='color:rgba(255,255,255,.33);font-size:.76rem;font-style:italic';h.textContent=`⏳ En attente de ${G.players[G.cur].name}…`;ab.appendChild(h);
   }else if(G.phase==='ai_turn'){const h=document.createElement('span');h.style.cssText='color:rgba(255,255,255,.33);font-size:.76rem;font-style:italic';h.textContent='⏳ L\'IA joue…';ab.appendChild(h)}
@@ -3286,7 +3682,7 @@ function renderGuest(){
     const ch=document.createElement('div');ch.className='sc'+(i===GS.cur?' active':'')+(i===GS.goingOut?' gout':'');
     ch.style.borderColor=i===GS.cur?p.color:'';
     const roundInfo=p.roundScore>0?`<div class="sc-rd" style="color:#ef9a9a66">+${p.roundScore}</div>`:'';
-    const eChipG=GS.emojis&&GS.emojis[i]&&Date.now()-GS.emojis[i].ts<EMOJI_DURATION?`<div style="font-size:.9rem;line-height:1;animation:emoji-pop .3s ease">${GS.emojis[i].emoji}</div>`:'';
+    const eChipG=GS.emojis&&GS.emojis[i]&&Date.now()-GS.emojis[i].ts<EMOJI_DURATION?`<div class="sc-emoji">${GS.emojis[i].emoji}</div>`:'';
     ch.innerHTML=`<div class="sc-nm" style="color:${p.color}aa">${p.name}</div><div class="sc-pt">${p.totalScore}</div>${roundInfo}${eChipG}`;
     sc.appendChild(ch);
   });
@@ -3317,21 +3713,22 @@ function renderGuest(){
 
   // Deck
   const dp=document.getElementById('deck-pile');dp.innerHTML='';
-  if(GS.deckCount>0){const cb=mkBack(false);if(GS.phase==='draw'&&myTurn){cb.classList.add('pulse');cb.style.cursor='pointer';cb.onclick=guestOnDeckClick;}else cb.style.cursor='default';dp.appendChild(cb);document.getElementById('dcnt').textContent=`${GS.deckCount} ${crT('cartes')}`;}
+  if(GS.deckCount>0){const cb=mkBack(false);if(GS.phase==='draw'&&myTurn){cb.classList.add('pulse');cb.style.cursor='pointer';}else cb.style.cursor='default';dp.appendChild(cb);document.getElementById('dcnt').textContent=`${GS.deckCount} ${crT('cartes')}`;}
   else{dp.innerHTML='<div class="eslot">Vide</div>';document.getElementById('dcnt').textContent='';}
 
   // Discard
   const disp=document.getElementById('disc-pile');disp.innerHTML='';
   if(GS.discardTop){
-    const tc=mkCEl(GS.discardTop,bv,false);
+    const tc=mkCEl(GS.discardTop,bv,false);tc.classList.add('nohov');
     const jokerBlocked=GS.discardTop.joker&&GS.jokerCanTake!==-1&&GS.jokerCanTake!==GS.myIdx;
-    if(GS.phase==='draw'&&myTurn&&!jokerBlocked){tc.style.cursor='pointer';tc.onclick=guestOnDiscClick;}
+    if(GS.phase==='draw'&&myTurn&&!jokerBlocked){tc.style.cursor='pointer';tc.classList.add('pulse');}
     else tc.style.cursor='default';
     if(jokerBlocked){tc.title='Joker réservé au joueur suivant';tc.style.opacity='.45';}
-    disp.appendChild(tc);
+    disp.appendChild(tc);_animDiscard(tc,GS.discardTop,-1);
     if(jokerBlocked){const lbl=document.createElement('div');lbl.style.cssText='font-size:.55rem;color:#ef9a9a;text-align:center;margin-top:2px';lbl.textContent='🔒 Réservé';disp.appendChild(lbl);}
   }
   else disp.innerHTML='<div class="eslot">Vide</div>';
+  disp.classList.toggle('drop',inAct&&GSL.selCard!==null);
 
   // Message
   const mb=document.getElementById('msgb');
@@ -3354,7 +3751,7 @@ function renderGuest(){
         const isRun=meld.length>=3&&vRun(meld,bvExp);
         b.textContent=isRun?'Suite ✓':'Famille ✓';
         row.appendChild(b);
-        meld.forEach(function(c){row.appendChild(mkCEl(c,bvExp,false))});
+        meld.forEach(function(c){row.appendChild(mkCEl(c,bvExp,true))});
         mgEl.appendChild(row);
       });
     }else{
@@ -3363,33 +3760,14 @@ function renderGuest(){
   }
 
   // Hand
-  const hl=document.getElementById('hlbl');hl.textContent=`Ta main — ${myP.name}`;hl.style.color=myP.color+'88';
+  const hl=document.getElementById('hlbl');hl.style.color=myP.color+'cc';
   const ht=document.getElementById('htools');ht.innerHTML='';
-  if(inAct){[['suit',crT('Tri')+' ♥★'],['val',crT('Tri')+' 3→'+dv(13)]].forEach(([by,lbl])=>{const b=document.createElement('button');b.className='bsm'+(GSL.sortBy===by?' gold':'');b.textContent=lbl;b.onclick=()=>guestSort(by);ht.appendChild(b)})}
-  const hr=document.getElementById('hrows');hr.innerHTML='';
-  const hand=GS.myHand||[];const handCards=hand.filter(c=>!gIds.has(c.id));
+  if((GS.myHand||[]).length>1)buildSortTools(ht,GSL.sortBy,guestSort);
+  const handCards=GS.myHand||[];
   const goOk=guestCheckGoOut();
-  const _nCards=Math.max(handCards.length,1);
-    // +1 pour anticiper la carte piochée (évite un saut de disposition au tour).
-    const _forLayout=_nCards+1;
-    // 3 rangées maximum : COLS = ceil(cartes / 3). Minimum 4 par rangée pour que
-    // les petites mains ne s'étalent pas en cartes géantes ; maximum 6 (comme avant)
-    // pour ne pas tasser au-delà de la manche haute.
-    const COLS=Math.min(6,Math.max(4,Math.ceil(_forLayout/3)));
-  for(let r=0;r*COLS<Math.max(handCards.length,1);r++){
-    const line=document.createElement('div');line.className='hline';
-    const chunk=handCards.slice(r*COLS,(r+1)*COLS);
-    if(!chunk.length){if(inAct){const h=document.createElement('div');h.style.cssText='color:rgba(255,255,255,.22);font-size:.75rem;font-style:italic;padding:.4rem';h.textContent='Toutes tes cartes sont dans des plis';line.appendChild(h)}}
-    else chunk.forEach(c=>{
-      const s=GSL.selCard===c.id;
-      const fn=inAct?()=>guestSelCard(c.id):null;
-      const cel=mkCEl(c,bv,false,fn,s,!myTurn?'dim nohov':null);
-      if(s&&goOk)cel.classList.add('cango');
-      if(inAct)cel.style.boxShadow=`2px 3px 10px var(--sh),inset 0 0 0 1px ${myP.color}22`;
-      line.appendChild(cel);
-    });
-    hr.appendChild(line);if(!chunk.length)break;
-  }
+  hl.textContent=goOk?'✓ '+crT('Peut abattre !'):inAct?handStatus(handCards,bv,GSL.sortBy):`Ta main — ${myP.name}`;
+  renderHand(handCards,{bv,selId:GSL.selCard,goOk,inAct,onPick:guestSelCard,
+    cls:myTurn?'':'idle nohov',meld:GSL.sortBy==='meld',canGrab:false});
 
   // Action bar
   const ab=document.getElementById('abar');ab.innerHTML='';
@@ -3407,8 +3785,6 @@ function renderGuest(){
     const selInG=GSL.selCard!==null&&gIds.has(GSL.selCard);
     const db=document.createElement('button');db.className='btn bred';db.textContent='Défausser';db.disabled=GSL.selCard===null||selInG;db.onclick=guestDiscard;ab.appendChild(db);
     const gb=document.createElement('button');gb.className='btn bgreen';gb.textContent='Abattre 👑';gb.disabled=!goOk;gb.onclick=guestGoOut;ab.appendChild(gb);
-    const h=document.createElement('span');h.style.cssText='color:rgba(255,255,255,.25);font-size:.7rem;font-style:italic;align-self:center';
-    h.textContent=goOk?'✓ '+crT('Peut abattre !'):GSL.selCard?(selInG?crT('Dans un pli'):handCards.length+' '+crT('en main')):handCards.length+' '+crT('cartes');ab.appendChild(h);
   }
 }
 
@@ -3485,12 +3861,13 @@ function sendEmoji(emoji){
     if(!G.emojis)G.emojis={};
     G.emojis[0]={emoji,ts:Date.now()};
     render();broadcast();
-    setTimeout(()=>{if(G.emojis)delete G.emojis[0];render();broadcast();},EMOJI_DURATION+200);
+    _later(()=>{if(G.emojis)delete G.emojis[0];render();broadcast();},EMOJI_DURATION+200);
   } else if(G){
     if(!G.emojis)G.emojis={};
-    G.emojis[G.cur]={emoji,ts:Date.now()};
+    const who=Math.max(0,shownIdx());
+    G.emojis[who]={emoji,ts:Date.now()};
     render();
-    setTimeout(()=>{if(G.emojis)delete G.emojis[G.cur];render();},EMOJI_DURATION+200);
+    _later(()=>{if(G.emojis)delete G.emojis[who];render();},EMOJI_DURATION+200);
   }
 }
 
@@ -3586,7 +3963,10 @@ function showTurnAlert(name,sub,color,duration=2800){
 }
 
 function notifyMyTurn(name,color,sub){
-  playTurnSound();vibrateTurn();showTurnAlert(name,sub,color);
+  playTurnSound();vibrateTurn();
+  // En solo le plateau indique déjà que c'est à toi : le bandeau ne sert qu'au dernier tour
+  const solo=!NET.mode&&G&&numHumans()===1;
+  if(!solo||G.goingOut!==-1)showTurnAlert(name,sub,color,solo?1600:2200);
   if(NET.mode)_startTurnTimer(); // timer seulement en multijoueur
 }
 
@@ -3637,32 +4017,12 @@ function _autoPlay(){
   // Pioche auto depuis le deck si en phase draw
   if(G&&G.phase==='draw'){
     const card=deckDraw();G.players[G.cur].hand.push(card);
-    G.phase='act';G.selCard=null;
+    G.phase='wait';G.selCard=null;
     setMsg('⏱ Temps écoulé — pioche automatique','alert');
     render();broadcast();
-    // Attendre 1s puis défausser automatiquement la pire carte
-    setTimeout(()=>{
-      const p=G.players[G.cur],bv=getBV();
-      const di=aiBD(p.hand,bv);
-      const disc=p.hand.splice(di,1)[0];
-      G.discard.push(disc);
-      if(G.goingOut!==-1){const{score}=bestMelds(p.hand,bv);p.roundScore=score;G.lastTurns.add(G.cur);}
-      G.selCard=null;G.meldGroups=[];
-      playDiscardSound();
-      setMsg(`⏱ ${p.name} ${crT('défausse automatiquement')}`,'alert');
-      render();broadcast();setTimeout(advance,600);
-    },1000);
+    _later(_autoDiscard,1000);
   } else if(G&&G.phase==='act'){
-    // Défausse auto de la pire carte
-    const p=G.players[G.cur],bv=getBV();
-    const di=aiBD(p.hand,bv);
-    const disc=p.hand.splice(di,1)[0];
-    G.discard.push(disc);
-    if(G.goingOut!==-1){const{score}=bestMelds(p.hand,bv);p.roundScore=score;G.lastTurns.add(G.cur);}
-    G.selCard=null;G.meldGroups=[];
-    playDiscardSound();
-    setMsg(`⏱ ${p.name} ${crT('défausse automatiquement')}`,'alert');
-    render();broadcast();setTimeout(advance,600);
+    _autoDiscard();
   } else if(GS&&isGuestTurn()){
     // Côté guest : envoyer action auto
     if(GS.phase==='draw'){gsend({action:'drawDeck'});}
@@ -3672,6 +4032,18 @@ function _autoPlay(){
       GSL.selCard=null;GSL.meldGroups=[];
     }
   }
+}
+
+// Défausse automatique de la carte la moins utile
+function _autoDiscard(){
+  const p=G.players[G.cur],bv=getBV();
+  const disc=p.hand.splice(aiBD(p.hand,bv),1)[0];
+  G.discard.push(disc);_reserveJoker(disc);
+  if(G.goingOut!==-1){const{score}=bestMelds(p.hand,bv);p.roundScore=score;G.lastTurns.add(G.cur);}
+  G.selCard=null;G.meldGroups=[];G.phase='wait';window._undoSnap=null;
+  playDiscardSound();
+  setMsg(`⏱ ${p.name} ${crT('défausse automatiquement')}`,'alert');
+  render();broadcast();_later(advance,600);
 }
 
 // ══ CONFETTI ══
@@ -3949,52 +4321,12 @@ function initOfflineDetection(){
   update();
 }
 
-// ══ TUTORIEL ══
-const TUTO_STEPS=[
-  {icon:'👑',title:'Bienvenue dans Cinq Couronnes !',body:'Le jeu de cartes stratégique à <strong>5 couleurs</strong>. Obtenez le score le plus bas après <strong>11 manches</strong> pour gagner !'},
-  {icon:'⭐',title:'Le plateau',body:'<strong>116 cartes</strong> en 5 couleurs : ⭐ Étoiles, ♥ Cœurs, ♣ Trèfles, ♠ Piques, ♦ Carreaux. Plus 6 Jokers valant <strong>50 pts</strong> chacun !'},
-  {icon:'🃏',title:'La Carte Bonus',body:'Chaque manche, une carte devient <strong>wildcard</strong> — elle remplace n\'importe quelle carte dans une combinaison. Manche 3 → les 3 sont Bonus. Manche 13 → les Rois !'},
-  {icon:'🔗',title:'Formez des combinaisons',body:'<strong>Suite</strong> : 3+ cartes de la même couleur en séquence (5♣ 6♣ 7♣).<br><strong>Famille</strong> : 3+ cartes de même valeur (8⭐ 8♥ 8♦).'},
-  {icon:'▶️',title:'Votre tour',body:'1. <strong>Piochez</strong> une carte (pioche ou défausse)<br>2. <strong>Organisez</strong> vos combinaisons<br>3. <strong>Défaussez</strong> une carte<br>4. Si tout s\'assemble → <strong>Abattez !</strong> 👑'},
-  {icon:'📡',title:'Multijoueur',body:'Créez une partie, partagez le code par <strong>SMS ou notification</strong>. Vos amis rejoignent depuis leur appareil. Démarrez dès qu\'il y a du monde !'},
-];
-let _tutoStep=0;
-
-function initTutorial(){
-  if(localStorage.getItem('cinqr_tuto_done'))return;
-  _tutoStep=0;
-  renderTutoStep();
-  document.getElementById('tutorial-overlay').classList.add('on');
-}
-
-function renderTutoStep(){
-  const s=TUTO_STEPS[_tutoStep];
-  document.getElementById('tuto-icon').textContent=s.icon;
-  document.getElementById('tuto-title').textContent=s.title;
-  document.getElementById('tuto-body').innerHTML=s.body;
-  const dots=document.getElementById('tuto-dots');
-  dots.innerHTML=TUTO_STEPS.map((_,i)=>`<div class="tuto-dot${i===_tutoStep?' on':''}"></div>`).join('');
-  const btn=document.getElementById('tuto-next-btn');
-  btn.textContent=_tutoStep===TUTO_STEPS.length-1?'Commencer ! 🃏':'Suivant →';
-}
-
-function nextTutoStep(){
-  _tutoStep++;
-  if(_tutoStep>=TUTO_STEPS.length){skipTutorial();return;}
-  renderTutoStep();
-}
-
-function skipTutorial(){
-  localStorage.setItem('cinqr_tuto_done','1');
-  document.getElementById('tutorial-overlay').classList.remove('on');
-}
-
 // ══ TOAST ══
 function _showToast(msg,duration=3000){
   let t=document.getElementById('_toast');
   if(!t){
     t=document.createElement('div');t.id='_toast';
-    t.style.cssText='position:fixed;bottom:5rem;left:50%;transform:translateX(-50%);z-index:400;background:rgba(10,40,20,.95);border:1px solid rgba(200,160,0,.3);border-radius:8px;padding:.55rem 1.1rem;font-size:.78rem;color:#fff;font-family:Cinzel,serif;letter-spacing:.05em;pointer-events:none;transition:opacity .3s;white-space:nowrap;max-width:90vw;text-align:center';
+    t.style.cssText='position:fixed;bottom:5rem;left:50%;transform:translateX(-50%);z-index:400;background:rgba(10,40,20,.95);border:1px solid rgba(200,160,0,.3);border-radius:8px;padding:.55rem 1.1rem;font-size:.78rem;color:#fff;font-family:Cinzel,serif;letter-spacing:.05em;pointer-events:none;transition:opacity .3s;width:max-content;max-width:90vw;text-align:center';
     document.body.appendChild(t);
   }
   t.textContent=msg;t.style.opacity='1';
@@ -4303,9 +4635,12 @@ function translateAuthError(msg){
   return m[msg]||'Erreur: '+msg;
 }
 
+function _isGuest(){try{return localStorage.getItem('cr_guest')==='1';}catch(e){return false;}}
 function skipAuth(){
   CUR_USER=null;
+  try{localStorage.setItem('cr_guest','1');}catch(e){}   // ne plus redemander à chaque lancement
   show('s-lobby');
+  if(window._pendingRoomJoin){const d=window._pendingRoomJoin;window._pendingRoomJoin=null;_autoJoinRoom(d);}
 }
 
 function onUserLoggedIn(){
@@ -4476,7 +4811,7 @@ function doLogout(){
   closeProfileModal();
   if(_onlineInterval){clearInterval(_onlineInterval);_onlineInterval=null;}
   CUR_USER=null;
-  localStorage.removeItem('cinqr_user');
+  localStorage.removeItem('cinqr_user');localStorage.removeItem('cr_guest');
   document.getElementById('lobby-profile').style.display='none';
   document.getElementById('friends-btn').style.display='none';
   show('s-auth');
@@ -4513,8 +4848,11 @@ async function checkWhatsNew(){
   let lastV=null;
   try{
     const r=await fetch(`${DB_URL}/users/${CUR_USER.uid}/lastSeenVersion.json`);
+    if(!r.ok)return;
     lastV=await r.json(); // null si jamais défini
-  }catch(e){}
+  }catch(e){return;}
+  // Nouveau compte : rien n'est « nouveau » pour lui, on ne lui inflige pas l'historique
+  if(!lastV){fbSet('users/'+CUR_USER.uid+'/lastSeenVersion',APP_VERSION);return;}
   // Filtre les features non encore vues
   _wnSlides=WN_FEATURES.filter(f=>!lastV||_vGt(f.v,lastV));
   if(_wnSlides.length===0)return;
@@ -4738,7 +5076,7 @@ function _availableThemes(){
   return Object.keys(THEME_DEFS).filter(t=>_unlockedThemes.includes(t));
 }
 
-function openSettings(){var o=document.getElementById('settings-ov');if(o)o.classList.add('on');}
+function openSettings(){_refreshAiSpeed();document.getElementById('set-quit').style.display=_inGame()?'':'none';var o=document.getElementById('settings-ov');if(o)o.classList.add('on');}
 function closeSettings(){var o=document.getElementById('settings-ov');if(o)o.classList.remove('on');}
 window.openSettings=openSettings;window.closeSettings=closeSettings;
 
@@ -5006,8 +5344,8 @@ async function renderFriendRequests(){
   list.innerHTML=entries.map(([uid,req])=>`<div class="friend-row">
     <div class="friend-av" style="background:${pc(req.from.charCodeAt(0)%8)}">${req.from[0].toUpperCase()}</div>
     <span class="friend-name">${req.from}</span>
-    <button class="fbtn green" onclick="acceptFriend('${uid}','${req.from}')">✓</button>
-    <button class="fbtn red" onclick="declineFriend('${uid}')">✗</button>
+    <button class="fbtn green" onclick="acceptFriend('${_js(uid)}','${_js(req.from)}')">✓</button>
+    <button class="fbtn red" onclick="declineFriend('${_js(uid)}')">✗</button>
   </div>`).join('');
 }
 
@@ -5058,7 +5396,7 @@ async function renderFriendsListWithStatus(){
           <span class="friend-status-dot ${online?'online':'offline'}"></span>
           <span class="friend-status-txt ${online?'online':''}">${online?'En ligne':'Hors ligne'}</span>
         </div>
-        <button class="fbtn red" onclick="removeFriend('${uid}')">Retirer</button>
+        <button class="fbtn red" onclick="removeFriend('${_js(uid)}')">Retirer</button>
       </div>
     </div>`;
   }).join('');
@@ -5074,7 +5412,7 @@ function renderFriendsList(){
   list.innerHTML=entries.map(([uid,f])=>`<div class="friend-row">
     <div class="friend-av" style="background:${pc(f.pseudo.charCodeAt(0)%8)}">${f.pseudo[0].toUpperCase()}</div>
     <div style="flex:1"><div class="friend-name">${f.pseudo}</div></div>
-    <button class="fbtn red" onclick="removeFriend('${uid}')">Retirer</button>
+    <button class="fbtn red" onclick="removeFriend('${_js(uid)}')">Retirer</button>
   </div>`).join('');
   const sub=document.getElementById('friends-btn-sub');
   if(sub)sub.textContent=entries.length+' ami'+(entries.length>1?'s':'');
@@ -5106,7 +5444,7 @@ async function renderInviteFriends(){
         <div class="friend-name">${f.pseudo}</div>
         <div style="font-size:.65rem;color:${online?'#66bb6a':'rgba(255,255,255,.3)'}">${online?'En ligne':'App fermée'}</div>
       </div>
-      <button class="fbtn${already?' red':''}" onclick="inviteFriendToGame('${uid}','${f.pseudo}')"
+      <button class="fbtn${already?' red':''}" onclick="inviteFriendToGame('${_js(uid)}','${_js(f.pseudo)}')"
         ${already?'disabled style="opacity:.35;cursor:not-allowed"':''}>${statusTxt}</button>
     </div>`;
   }).join('');
@@ -5186,14 +5524,14 @@ function onFcmMessage(data){
 
 // Rejoindre une salle directement (depuis notif tap ou confirmation)
 function _autoJoinRoom(d){
-  if(!CUR_USER){
+  if(!CUR_USER&&!_isGuest()){
     // Pas encore connecté (app démarrée à froid) → attendre le login
     window._pendingRoomJoin=d;
     return;
   }
   // Pré-remplir le pseudo
   const nameInp=document.getElementById('join-name');
-  if(nameInp)nameInp.value=CUR_USER.pseudo||'Invité';
+  if(nameInp)nameInp.value=(CUR_USER&&CUR_USER.pseudo)||nameInp.value||'Invité';
   // Pré-remplir le code et rejoindre directement sans passer par le bouton
   const inp=document.getElementById('join-code');
   if(inp){
@@ -5219,11 +5557,10 @@ window.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('sound-btn').textContent=_soundEnabled?'🔊':'🔇';
   initOfflineDetection();
   const restored=tryRestoreSession();
-  if(!restored){show('s-auth');}
+  if(!restored)show(_isGuest()?'s-lobby':'s-auth');
   setTimeout(tryReconnect,600);
   checkHashCode();
   checkCodeInput();
-  setTimeout(initTutorial,800);
 });
 </script>
 <script src="cinqrois-i18n.js"></script>

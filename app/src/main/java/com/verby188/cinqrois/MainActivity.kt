@@ -14,6 +14,7 @@ import android.view.WindowManager
 import android.webkit.*
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
@@ -173,6 +174,7 @@ class MainActivity : AppCompatActivity() {
         layout.addView(webView)
         layout.addView(adView)
         setContentView(layout)
+        setupBackButton()
 
         webView.settings.apply {
             javaScriptEnabled = true
@@ -558,9 +560,21 @@ class MainActivity : AppCompatActivity() {
         injectNotification("{$json}")
     }
 
-    override fun onBackPressed() {
-        if (webView.canGoBack()) webView.goBack()
-        else super.onBackPressed()
+    // Bouton / geste « Retour » : l'écran de jeu le gère d'abord (fermer une fenêtre,
+    // revenir au menu, confirmer avant de quitter une partie). onBackPressed() n'est
+    // plus appelé sur Android 16 avec targetSdk 36, d'où le dispatcher.
+    private fun setupBackButton() {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                webView.evaluateJavascript("typeof crBack==='function'&&crBack()===true") { handled ->
+                    when {
+                        handled == "true" -> Unit
+                        webView.canGoBack() -> webView.goBack()
+                        else -> finish()
+                    }
+                }
+            }
+        })
     }
 
     override fun onResume() {
