@@ -19,30 +19,35 @@ class ReportTest {
         val json = response(
             row("20261201", "1000000"), row("20261224", "2500000"), row("20261225", "300000")
         )
-        assertEquals(Revenue(300000, 2500000, 3800000), Report.parse(json, LocalDate.of(2026, 12, 25)))
+        assertEquals(
+            Revenue(300000, 2500000, 3800000, listOf(0, 0, 0, 0, 0, 2500000, 300000)),
+            Report.parse(json, LocalDate.of(2026, 12, 25)))
     }
 
     @Test
     fun firstOfMonthExcludesYesterdayFromMonth() {
         val json = response(row("20261231", "2000000"), row("20270101", "500000"))
-        assertEquals(Revenue(500000, 2000000, 500000), Report.parse(json, LocalDate.of(2027, 1, 1)))
+        assertEquals(
+            Revenue(500000, 2000000, 500000, listOf(0, 0, 0, 0, 0, 2000000, 500000)),
+            Report.parse(json, LocalDate.of(2027, 1, 1)))
     }
 
     @Test
     fun missingValuesAreZero() {
-        assertEquals(Revenue(0, 0, 0), Report.parse(response(), LocalDate.of(2026, 12, 25)))
+        val zero = Revenue(0, 0, 0, List(7) { 0L })
+        assertEquals(zero, Report.parse(response(), LocalDate.of(2026, 12, 25)))
         assertEquals(
-            Revenue(0, 0, 0),
+            zero,
             Report.parse(response(row("20261225", null)), LocalDate.of(2026, 12, 25))
         )
     }
 
     @Test
-    fun requestAlwaysIncludesYesterday() {
+    fun requestCoversMonthAndLastSevenDays() {
         fun start(d: LocalDate) = JSONObject(Report.requestBody(d)).getJSONObject("reportSpec")
             .getJSONObject("dateRange").getJSONObject("startDate")
             .run { LocalDate.of(getInt("year"), getInt("month"), getInt("day")) }
-        assertEquals(LocalDate.of(2026, 12, 31), start(LocalDate.of(2027, 1, 1)))
+        assertEquals(LocalDate.of(2026, 12, 26), start(LocalDate.of(2027, 1, 1)))
         assertEquals(LocalDate.of(2026, 12, 1), start(LocalDate.of(2026, 12, 25)))
     }
 }

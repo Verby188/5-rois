@@ -1,10 +1,8 @@
 package com.verby188.admobwidget
 
 import android.content.Context
-import java.text.DateFormat
 import java.text.NumberFormat
 import java.util.Currency
-import java.util.Date
 import android.text.format.DateUtils
 
 /** Dernier résultat connu, affiché tel quel tant qu'une actualisation n'a pas réussi. */
@@ -15,6 +13,7 @@ class Store(private val context: Context) {
         .putLong("today", result.revenue.today)
         .putLong("yesterday", result.revenue.yesterday)
         .putLong("month", result.revenue.month)
+        .putString("week", result.revenue.week.joinToString(","))
         .putString("currency", result.currency)
         .putLong("updatedAt", System.currentTimeMillis())
         .remove("error")
@@ -30,6 +29,12 @@ class Store(private val context: Context) {
     val yesterday get() = amount("yesterday")
     val month get() = amount("month")
 
+    /** Vide tant qu'aucune actualisation n'a fourni le détail par jour. */
+    val week: List<Long>
+        get() = prefs.getString("week", null)?.split(",")?.map { it.toLong() }.orEmpty()
+
+    val hasError get() = prefs.contains("error")
+
     /** Une erreur s'il y en a une, sinon l'heure (ou la date) des chiffres affichés. */
     val status: String
         get() {
@@ -39,11 +44,13 @@ class Store(private val context: Context) {
             if (at == 0L) return context.getString(
                 if (offline) R.string.status_offline else R.string.status_sign_in
             )
-            val format = if (DateUtils.isToday(at)) DateFormat.getTimeInstance(DateFormat.SHORT)
-            else DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+            // La date seulement si les chiffres ne sont pas du jour.
+            val date = if (DateUtils.isToday(at)) 0
+            else DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NUMERIC_DATE or DateUtils.FORMAT_NO_YEAR
+            val time = DateUtils.formatDateTime(context, at, DateUtils.FORMAT_SHOW_TIME or date)
             return context.getString(
                 if (offline) R.string.status_updated_offline else R.string.status_updated,
-                format.format(Date(at))
+                time
             )
         }
 

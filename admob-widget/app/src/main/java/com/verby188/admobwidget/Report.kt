@@ -6,14 +6,20 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 /** Revenus en micros (1 000 000 = 1 unité de la devise du compte). */
-data class Revenue(val today: Long, val yesterday: Long, val month: Long)
+data class Revenue(
+    val today: Long,
+    val yesterday: Long,
+    val month: Long,
+    /** Les 7 derniers jours, du plus ancien à aujourd'hui. */
+    val week: List<Long>
+)
 
 /** Construction de la requête et lecture de la réponse mediationReport:generate. */
 object Report {
 
-    /** Du 1er du mois à aujourd'hui, en incluant hier même quand on est le 1er. */
+    /** Le mois en cours et les 7 derniers jours, même s'ils débordent sur le mois précédent. */
     fun requestBody(today: LocalDate): String {
-        val start = minOf(today.withDayOfMonth(1), today.minusDays(1))
+        val start = minOf(today.withDayOfMonth(1), today.minusDays(6))
         val spec = JSONObject()
             .put("dateRange", JSONObject().put("startDate", date(start)).put("endDate", date(today)))
             .put("dimensions", JSONArray().put("DATE"))
@@ -39,7 +45,8 @@ object Report {
         return Revenue(
             today = byDay[today] ?: 0L,
             yesterday = byDay[today.minusDays(1)] ?: 0L,
-            month = byDay.filterKeys { it >= today.withDayOfMonth(1) }.values.sum()
+            month = byDay.filterKeys { it >= today.withDayOfMonth(1) }.values.sum(),
+            week = (6L downTo 0L).map { byDay[today.minusDays(it)] ?: 0L }
         )
     }
 

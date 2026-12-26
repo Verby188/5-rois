@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.view.View
 import android.widget.RemoteViews
 
 class RevenueWidget : AppWidgetProvider() {
@@ -37,6 +38,18 @@ class RevenueWidget : AppWidgetProvider() {
                 setTextViewText(R.id.yesterday, store.yesterday)
                 setTextViewText(R.id.month, store.month)
                 setTextViewText(R.id.status, status ?: store.status)
+                val week = store.week
+                // Un message d'erreur a besoin de la place du graphique.
+                val showChart = week.isNotEmpty() && !store.hasError
+                setViewVisibility(R.id.chart, if (showChart) View.VISIBLE else View.GONE)
+                if (showChart) {
+                    setImageViewBitmap(
+                        R.id.chart_past, WeekChart.draw(context, week) { it < week.lastIndex }
+                    )
+                    setImageViewBitmap(
+                        R.id.chart_today, WeekChart.draw(context, week) { it == week.lastIndex }
+                    )
+                }
                 setOnClickPendingIntent(
                     R.id.root,
                     PendingIntent.getActivity(
