@@ -1,7 +1,8 @@
 # Widget « Revenus AdMob »
 
 App Android privée, indépendante de 5 Rois, avec un widget d'écran d'accueil :
-revenus **aujourd'hui**, **hier** et **ce mois-ci**. Actualisation toutes les heures
+revenus **aujourd'hui**, **hier** et **ce mois-ci**. Un mini-graphique montre
+les 7 derniers jours (aujourd'hui en doré). Actualisation toutes les heures
 environ, ou en touchant l'icône ↻.
 
 Les montants sont le *total des revenus estimés* de la console AdMob : réseau AdMob et
