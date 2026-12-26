@@ -1710,19 +1710,20 @@ function setBadge(){
 // la requête part comme avant. Tant que les règles Firebase restent ouvertes,
 // les deux cas fonctionnent — c'est l'étape 1 (l'app envoie le token, mais
 // Firebase ne l'exige pas encore).
+let _signupToken=null; // jeton du compte en cours de connexion, avant que CUR_USER existe
 async function _fbAuthSuffix(){
-  try{
-    if(typeof CUR_USER!=='undefined' && CUR_USER && CUR_USER.refreshToken){
-      if(typeof ensureFreshToken==='function'){ await ensureFreshToken(); }
-      // N'ajouter le token QUE s'il est encore valide (refresh réussi). Un token
-      // expiré provoquerait un 401 même avec des règles ouvertes → on l'évite en
-      // envoyant la requête sans auth (elle passe tant que les règles sont ouvertes).
-      if(CUR_USER.idToken && CUR_USER.tokenExpiry && Date.now() < CUR_USER.tokenExpiry-5000){
-        return '?auth='+encodeURIComponent(CUR_USER.idToken);
-      }
-    }
-  }catch(e){}
-  return '';
+  const user=(typeof CUR_USER!=='undefined')?CUR_USER:null;
+  let token=_signupToken;
+  if(user){
+    await ensureFreshToken();
+    // Session révoquée ou compte supprimé : écrire sans jeton recréerait un morceau du profil.
+    if(CUR_USER!==user)throw new Error('session terminée');
+    // N'ajouter le token QUE s'il est encore valide (refresh réussi). Un token
+    // expiré provoquerait un 401 même avec des règles ouvertes → on l'évite en
+    // envoyant la requête sans auth (elle passe tant que les règles sont ouvertes).
+    token=user.idToken&&Date.now()<user.tokenExpiry-5000?user.idToken:null;
+  }
+  return token?'?auth='+encodeURIComponent(token):'';
 }
 // ── Détection « version trop ancienne » (préparation étape 2 sécurité) ──
 // Quand les règles Firebase seront resserrées, une version sans token valide
@@ -4556,24 +4557,36 @@ const AUTH_URL='https://identitytoolkit.googleapis.com/v1/accounts';
 const FIREBASE_KEY = window.APP_CONFIG?.FIREBASE_KEY || '';
 
 // Rafraîchir le token Firebase si expiré (durée de vie : 1h)
-async function ensureFreshToken(){
-  if(!CUR_USER||!CUR_USER.refreshToken)return;
-  if(CUR_USER.tokenExpiry&&Date.now()<CUR_USER.tokenExpiry-60000)return; // encore valide
+let _refreshing=null; // un seul renouvellement à la fois, partagé par les requêtes simultanées
+function ensureFreshToken(){
+  const user=CUR_USER;
+  if(!user||!user.refreshToken)return Promise.resolve();
+  if(user.idToken&&user.tokenExpiry&&Date.now()<user.tokenExpiry-60000)return Promise.resolve(); // encore valide
+  if(!_refreshing)_refreshing=_refreshToken(user).finally(()=>{_refreshing=null;});
+  return _refreshing;
+}
+async function _refreshToken(user){
   try{
     const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_KEY}`,{
       method:'POST',
       headers:{'Content-Type':'application/x-www-form-urlencoded'},
-      body:`grant_type=refresh_token&refresh_token=${CUR_USER.refreshToken}`
+      body:`grant_type=refresh_token&refresh_token=${encodeURIComponent(user.refreshToken)}`
     });
     const d=await r.json();
+    if(CUR_USER!==user)return; // déconnecté entre-temps
     if(d.id_token){
-      CUR_USER.idToken=d.id_token;
-      CUR_USER.refreshToken=d.refresh_token;
-      CUR_USER.tokenExpiry=Date.now()+3600000;
+      user.idToken=d.id_token;
+      user.refreshToken=d.refresh_token;
+      user.tokenExpiry=Date.now()+3600000;
       // Mettre à jour localStorage
       const saved=JSON.parse(localStorage.getItem('cinqr_user')||'{}');
       saved.refreshToken=d.refresh_token;
       localStorage.setItem('cinqr_user',JSON.stringify(saved));
+    }else if(/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_DISABLED|USER_NOT_FOUND/.test(d.error?.message||'')){
+      // Compte supprimé (p. ex. depuis Total 10) ou session révoquée : la partie en cours
+      // continue en invité, et l'écran de connexion reviendra au prochain lancement.
+      endSession();
+      _showToast(crT('Session expirée, reconnecte-toi.'));
     }
   }catch(e){console.warn('Token refresh failed',e);}
 }
@@ -4648,6 +4661,7 @@ async function doAuth(){
     const r=await fetch(url,{method:'POST',body:JSON.stringify({email,password:pwd,returnSecureToken:true}),headers:{'Content-Type':'application/json'}});
     const d=await r.json();
     if(d.error){errEl.textContent=translateAuthError(d.error.message);document.getElementById('auth-btn').textContent=isReg?'Créer le compte':'Se connecter';return;}
+    _signupToken=d.idToken;
     if(isReg){
       // Le compte Auth existe désormais : on écrit TOUJOURS le profil, même en cas
       // de collision de dernière seconde, pour ne jamais laisser de compte orphelin.
@@ -4664,6 +4678,7 @@ async function doAuth(){
     onUserLoggedIn();
     ensureProfileComplete();
   }catch(e){errEl.textContent='Erreur réseau. Réessayez.';document.getElementById('auth-btn').textContent=isReg?'Créer le compte':'Se connecter';}
+  finally{_signupToken=null;}
 }
 
 function translateAuthError(msg){
@@ -4843,13 +4858,17 @@ function closeProfileModal(){
   document.getElementById('profile-modal').style.display='none';
 }
 
-function doLogout(){
+/** Oublie le compte sur cet appareil, sans quitter l'écran en cours. */
+function endSession(){
   closeProfileModal();
   if(_onlineInterval){clearInterval(_onlineInterval);_onlineInterval=null;}
   CUR_USER=null;
   localStorage.removeItem('cinqr_user');localStorage.removeItem('cr_guest');
   document.getElementById('lobby-profile').style.display='none';
   document.getElementById('friends-btn').style.display='none';
+}
+function doLogout(){
+  endSession();
   show('s-auth');
 }
 
@@ -4883,7 +4902,7 @@ async function checkWhatsNew(){
   if(!CUR_USER)return;
   let lastV=null;
   try{
-    const r=await fetch(`${DB_URL}/users/${CUR_USER.uid}/lastSeenVersion.json`);
+    const r=await fetch(`${DB_URL}/users/${CUR_USER.uid}/lastSeenVersion.json${await _fbAuthSuffix()}`);
     if(!r.ok)return;
     lastV=await r.json(); // null si jamais défini
   }catch(e){return;}
@@ -5315,7 +5334,8 @@ function tryRestoreSession(){
   if(!saved)return false;
   try{
     const u=JSON.parse(saved);
-    CUR_USER={uid:u.uid,email:u.email,pseudo:u.pseudo,idToken:null,refreshToken:u.refreshToken||null,tokenExpiry:0,fcmToken:null};
+    if(!u.refreshToken){localStorage.removeItem('cinqr_user');return false;} // session d'une ancienne version, sans jeton
+    CUR_USER={uid:u.uid,email:u.email,pseudo:u.pseudo,idToken:null,refreshToken:u.refreshToken,tokenExpiry:0,fcmToken:null};
     onUserLoggedIn();
     ensureProfileComplete();
     return true;
@@ -5342,8 +5362,7 @@ async function searchFriend(){
   if(q.length<2){res.innerHTML='';return;}
   const uid=await fbGet('pseudos/'+q);
   if(!uid||uid===CUR_USER.uid){res.innerHTML='<div style="color:rgba(255,255,255,.4);font-size:.8rem;padding:.3rem">Aucun résultat</div>';return;}
-  const profile=await fbGet('users/'+uid)||{};
-  const pseudo=profile.pseudo||q;
+  const pseudo=await fbGet('users/'+uid+'/pseudo')||q; // le reste du profil (email) ne nous regarde pas
   const alreadyFriend=_friendsData[uid];
   res.innerHTML=`<div class="friend-row">
     <div class="friend-av" style="background:${pc(pseudo.charCodeAt(0)%8)}">${pseudo[0].toUpperCase()}</div>

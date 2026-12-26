@@ -389,6 +389,7 @@ window.__CR_LANGS__ = {
   "Dernier tour !": {"en":"Last turn!", "it":"Ultimo turno!", "es":"¡Último turno!", "de":"Letzter Zug!", "pt":"Último turno!", "nl":"Laatste beurt!", "pl":"Ostatnia tura!"},
   "remporte la partie avec": {"en":"wins the game with", "it":"vince la partita con", "es":"gana la partida con", "de":"gewinnt das Spiel mit", "pt":"ganha o jogo com", "nl":"wint het spel met", "pl":"wygrywa grę z wynikiem"},
   "pts !": {"en":"pts!", "it":"pti!", "es":"pts!", "de":"Pkt!", "pt":"pts!", "nl":"ptn!", "pl":"pkt!"},
+  "Session expirée, reconnecte-toi.": { en: "Session expired, please log in again.", de: "Sitzung abgelaufen, bitte melde dich erneut an.", es: "Sesión caducada, vuelve a iniciar sesión.", it: "Sessione scaduta, accedi di nuovo.", pt: "Sessão expirada, inicia sessão de novo.", nl: "Sessie verlopen, log opnieuw in.", pl: "Sesja wygasła, zaloguj się ponownie." },
   "parties": {"en":"games", "it":"partite", "es":"partidas", "de":"Spiele", "pt":"jogos", "nl":"spellen", "pl":"gry"},
   "victoires": {"en":"wins", "it":"vittorie", "es":"victorias", "de":"Siege", "pt":"vitórias", "nl":"overwinningen", "pl":"zwycięstwa"},
   "moy. pts": {"en":"avg pts", "it":"pti medi", "es":"pts medios", "de":"Ø Pkt", "pt":"pts médios", "nl":"gem. ptn", "pl":"śr. pkt"},
