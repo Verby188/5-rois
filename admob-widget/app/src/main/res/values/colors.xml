@@ -7,4 +7,9 @@
     <color name="bar">#DCC9CB</color>
     <color name="chip">#F6EDEE</color>
     <color name="icon_background">#6E1420</color>
+    <color name="widget_start">#FFFFFF</color>
+    <color name="widget_center">#FFF7F4</color>
+    <color name="widget_end">#F7DFDD</color>
+    <color name="widget_border">#40B87400</color>
+    <color name="widget_crown">#14B87400</color>
 </resources>
