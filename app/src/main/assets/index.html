@@ -5272,10 +5272,23 @@ function renderThemesInProfile(){
 // Gérée par cinqrois-i18n.js (chargé en bas de page) : dictionnaire 6 langues,
 // TreeWalker + MutationObserver. API : window.crT(fr), window.crSetLang(l), window.crGetLang().
 
+// Le compte est commun à 5 Rois, U9 et Total 10 : chaque appli range son jeton de notification
+// à part (users/{uid}/fcmTokens/{appli}), sinon une invitation ouvrirait la dernière appli
+// utilisée. L'ancien emplacement commun (users/{uid}/fcmToken) sert aux versions précédentes.
+/** Jeton de cette appli chez un ami. À défaut : l'ancien jeton commun, sauf si l'on sait
+ *  qu'il appartient à une autre appli (`anyApp` l'accepte : demandes d'ami, communes aux trois). */
+async function friendToken(uid, anyApp) {
+  const [tokens, shared] = await Promise.all([fbGet('users/' + uid + '/fcmTokens'), fbGet('users/' + uid + '/fcmToken')]);
+  const known = tokens || {};
+  if (known.cinqrois) return known.cinqrois;
+  if (anyApp) return shared || Object.values(known)[0] || null;
+  return Object.values(known).includes(shared) ? null : shared;
+}
 async function updateFcmToken(token){
   if(!CUR_USER||!token)return;
   CUR_USER.fcmToken=token;
-  await fbSet('users/'+CUR_USER.uid+'/fcmToken',token);
+  const me='users/'+CUR_USER.uid;
+  await Promise.all([fbSet(me+'/fcmTokens/cinqrois',token),fbSet(me+'/fcmToken',token)]);
 }
 
 // ══ RÉPARATION DES COMPTES ORPHELINS ══
@@ -5383,7 +5396,7 @@ async function sendFriendRequest(toUid,toPseudo){
     return;
   }
   await fbSet('users/'+toUid+'/friendRequests/'+CUR_USER.uid,{from:CUR_USER.pseudo,uid:CUR_USER.uid,ts:Date.now()});
-  const token=await fbGet('users/'+toUid+'/fcmToken');
+  const token=await friendToken(toUid,true);
   if(token)sendFCMNotification(token,'Demande d\'ami',CUR_USER.pseudo+' veut être votre ami !',{type:'friendRequest',senderName:CUR_USER.pseudo,uid:CUR_USER.uid});
   document.getElementById('friend-search-result').innerHTML='<div style="color:#66bb6a;font-size:.8rem;padding:.3rem">Demande envoyée ! Appuyez à nouveau pour annuler.</div>';
 }
@@ -5415,7 +5428,7 @@ async function acceptFriend(uid,pseudo){
 async function declineFriend(uid){
   // Notifier l'expéditeur du refus
   const req=await fbGet('users/'+CUR_USER.uid+'/friendRequests/'+uid)||{};
-  const token=await fbGet('users/'+uid+'/fcmToken');
+  const token=await friendToken(uid,true);
   if(token)sendFCMNotification(token,'Demande refusée',CUR_USER.pseudo+' a refusé votre demande d\'ami.',{type:'friendDeclined',uid:CUR_USER.uid});
   await fbDel('users/'+CUR_USER.uid+'/friendRequests/'+uid);
   renderFriendRequests();
@@ -5513,7 +5526,7 @@ async function inviteFriendToGame(uid,pseudo){
   if(!NET._invitedUids)NET._invitedUids=new Set();
   const btn=event.currentTarget;
   if(NET._invitedUids.has(uid)){btn.textContent='Déjà invité ✓';btn.disabled=true;return;}
-  const token=await fbGet('users/'+uid+'/fcmToken');
+  const token=await friendToken(uid);
   if(!token){alert(pseudo+' n\'a pas activé les notifications.');return;}
   await sendFCMNotification(token,'Invitation de '+CUR_USER.pseudo,pseudo+', rejoins ma partie de Cinq Couronnes !',{type:'gameInvite',code,senderName:CUR_USER.pseudo});
   NET._invitedUids.add(uid);
