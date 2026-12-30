@@ -214,6 +214,16 @@ class MainActivity : AppCompatActivity() {
                         startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
                         true
                     }
+                    // Inscription au test de Total 10 : dans le vrai navigateur, car Google
+                    // refuse la connexion à un compte depuis une WebView.
+                    url.startsWith("https://verby188.github.io/Total-10/") -> {
+                        try {
+                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                        } catch (e: Exception) {
+                            // Aucun navigateur installé
+                        }
+                        true
+                    }
                     // Liens externes non-web (Discord, Play Store, etc.) :
                     // http/https restent dans la WebView ; tout le reste
                     // (market://, discord://, intent://, etc.) est confié au
