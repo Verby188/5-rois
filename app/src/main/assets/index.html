@@ -996,6 +996,10 @@ body[data-scr="game"] .hdr{padding-right:3.2rem}
       <span class="lbtn-icon">🖥️</span>
       <div><div>Jouer en local</div><div class="lbtn-sub">Même appareil, 1 à 8 joueurs avec passation</div></div>
     </button>
+    <a class="lbtn" id="t10-test-btn" href="https://verby188.github.io/Total-10/testeurs.html" style="display:none;text-decoration:none">
+      <span class="lbtn-icon">🃏</span>
+      <div><div>Teste notre nouveau jeu</div><div class="lbtn-sub">Total 10 : joue avant sa sortie</div></div>
+    </a>
     <div class="lobby-mini">
       <button class="lbtn" onclick="openRules()"><span class="lbtn-icon">📖</span><span>Règles</span></button>
       <button class="lbtn" onclick="show('s-friends')" id="friends-btn" style="display:none"><span class="lbtn-icon">👥</span><span>Amis</span></button>
@@ -1336,6 +1340,12 @@ const IS_IOS=!!(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor
 if(IS_IOS){   // hauteur réellement visible, hors encoche et barre du bas
   const h=()=>document.documentElement.style.setProperty('--crh',window.innerHeight+'px');
   h();window.addEventListener('resize',h);
+}
+// Bouton « Teste notre nouveau jeu » (Total 10, Android seulement). Caché par défaut : il n'apparaît
+// que si les inscriptions sont ouvertes, ce qui se règle à distance dans Total-10/testeurs.json.
+if(!IS_IOS){
+  fetch('https://verby188.github.io/Total-10/testeurs.json',{cache:'no-store'}).then(r=>r.ok?r.json():null)
+    .then(s=>{if(s&&s.ouvert===true)document.getElementById('t10-test-btn').style.display='flex';}).catch(()=>{});
 }
 const APP_VERSION='2.1.2';
 const GAME_VERSION='2.1.2'; // version affichée au joueur (écran des règles) — à mettre à jour à chaque build
